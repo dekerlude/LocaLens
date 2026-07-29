@@ -1,19 +1,22 @@
-import type { Metadata } from 'next'
-import './globals.css'
+import type { Metadata } from "next";
+import "@/styles/globals.css";
+import "@/styles/tokens.css";
 
 export const metadata: Metadata = {
-  title: 'LocalLens - AI-Powered Neighborhood Score',
-  description: 'Get personalized neighborhood scores to help you choose the right place to live.',
-}
+  title: "LocalLens - AI-Powered Neighborhood Scoring",
+  description: "Find your perfect neighborhood with personalized AI insights",
+};
 
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className="bg-white dark:bg-gray-950 text-gray-900 dark:text-white">
+        {children}
+      </body>
     </html>
-  )
+  );
 }
