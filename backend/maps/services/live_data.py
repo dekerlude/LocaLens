@@ -294,28 +294,47 @@ def search_live(query: str) -> List[Dict[str, Any]]:
     results = []
 
     try:
-        # Query format: try both "query, India" and just "query"
-        queries = [f"{query}, India", query]
+        # Query Nominatim directly to get OSM IDs and display names
+        search_queries = [f"{query}, India", query]
 
-        for search_query in queries:
-            coords = geocode_neighborhood(search_query, "")
-            if coords:
-                lat, lon = coords
-                # Create a result entry compatible with NeighborhoodBasic
-                # Use a fake negative ID to indicate live search result
-                result = {
-                    "id": -hash(query) % 2147483647,  # Negative hash for uniqueness
-                    "name": query,
-                    "city": query,
-                    "state": "India",  # Default for live search results
-                    "latitude": lat,
-                    "longitude": lon,
-                }
-                results.append(result)
-                logger.info(f"Found live search result for '{query}': ({lat}, {lon})")
-                break
+        for search_query in search_queries:
+            params = urllib.parse.urlencode({"q": search_query, "format": "json", "limit": 5})
+            url = f"https://nominatim.openstreetmap.org/search?{params}"
 
-    except Exception as e:
+            req = urllib_request.Request(url, headers={"User-Agent": "LocalLens/1.0"})
+            with urllib_request.urlopen(req, timeout=5) as response:
+                data = json.loads(response.read().decode())
+
+            if data:
+                for item in data:
+                    # Extract real OSM ID from Nominatim response
+                    osm_id = item.get("osm_id")
+                    display_name = item.get("display_name", query)
+                    lat = float(item.get("lat", 0))
+                    lon = float(item.get("lon", 0))
+
+                    # Parse display_name to extract city/neighborhood
+                    # Format is usually: "neighborhood, city, state, country"
+                    name_parts = [p.strip() for p in display_name.split(",")]
+                    name = name_parts[0] if name_parts else query
+                    city = name_parts[1] if len(name_parts) > 1 else ""
+                    state = name_parts[2] if len(name_parts) > 2 else "India"
+
+                    result = {
+                        "id": int(osm_id) if osm_id else -hash(query) % 2147483647,
+                        "name": name,
+                        "city": city if city else query,
+                        "state": state,
+                        "latitude": lat,
+                        "longitude": lon,
+                    }
+                    results.append(result)
+                    logger.info(f"Found live search result for '{query}': {name}, {city} ({lat}, {lon}) [OSM ID: {osm_id}]")
+
+                if results:
+                    break
+
+    except (URLError, HTTPError, ValueError, KeyError, OSError) as e:
         logger.warning(f"Live search failed for '{query}': {e}")
 
     # Cache the result (even if empty, to avoid repeated failed queries)

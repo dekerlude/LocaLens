@@ -84,6 +84,23 @@
       "connectivity": 83,
       "environment": 72,
       "infrastructure": 82
+    },
+    {
+      "id": 307279842,
+      "name": "Chandigarh Sector 24",
+      "city": "Chandigarh",
+      "state": "UT",
+      "latitude": 30.73068,
+      "longitude": 76.7935819,
+      "population": 18000,
+      "area_sqmi": 0.48,
+      "overall_score": 82,
+      "safety": 84,
+      "healthcare": 79,
+      "education": 86,
+      "connectivity": 81,
+      "environment": 83,
+      "infrastructure": 80
     }
   ]
 }
