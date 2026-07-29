@@ -5,7 +5,9 @@
       "Bash(git checkout *)",
       "Bash(git add *)",
       "Bash(git commit -m 'feat: merge feature/frontend premium UI with feature/develop backend *)",
-      "Bash(git commit -m 'feat: PHASE 4 - Integrate frontend with backend APIs *)"
+      "Bash(git commit -m 'feat: PHASE 4 - Integrate frontend with backend APIs *)",
+      "Bash(npm install *)",
+      "Bash(npm cache *)"
     ]
   }
 }

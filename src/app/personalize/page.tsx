@@ -10,7 +10,7 @@ import TradeoffCard from '@/components/personalize/TradeoffCard'
 import AISummaryCard from '@/components/personalize/AISummaryCard'
 import ErrorState from '@/components/personalize/ErrorState'
 import LoadingState from '@/components/personalize/LoadingState'
-import Button from '@/components/ui/Button'
+import { Button } from '@/components/ui/button'
 import apiClient from '@/lib/api'
 
 type PersonalizationStep = 'select' | 'results' | 'summary'

@@ -8,8 +8,8 @@ interface PriorityCardProps {
   isDragging?: boolean
   onSelect: () => void
   draggableId?: string
-  onDragStart?: (e: React.DragEvent<HTMLDivElement>) => void
-  onDragEnd?: (e: React.DragEvent<HTMLDivElement>) => void
+  onDragStart?: (_e?: React.DragEvent<HTMLDivElement>) => void
+  onDragEnd?: (_e?: React.DragEvent<HTMLDivElement>) => void
   rank?: number
 }
 

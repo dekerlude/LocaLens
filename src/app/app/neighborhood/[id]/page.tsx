@@ -9,12 +9,6 @@ import { Loader2, ChevronLeft, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
-interface CategoryScore {
-  name: string;
-  score: number;
-  description: string;
-}
-
 export default function NeighborhoodPage() {
   const router = useRouter();
   const params = useParams();

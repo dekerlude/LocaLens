@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import clsx from 'clsx'
 import PriorityCard from './PriorityCard'
-import Button from '@/components/ui/Button'
+import { Button } from '@/components/ui/button'
 
 const AVAILABLE_FACTORS = [
   'Safety & Crime',

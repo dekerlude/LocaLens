@@ -3,11 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { apiClient } from "@/lib/api";
 import { SearchResponse, NeighborhoodBasic } from "@/types/api";
-import { Search, TrendingUp, MapPin, ChevronRight, Loader2 } from "lucide-react";
+import { Search, MapPin, ChevronRight, Loader2 } from "lucide-react";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -27,11 +26,6 @@ const itemVariants = {
     y: 0,
     transition: { duration: 0.5, ease: "easeOut" },
   },
-};
-
-const cardVariants = {
-  idle: { y: 0 },
-  hover: { y: -8, transition: { duration: 0.3 } },
 };
 
 export default function AppHome() {
@@ -181,7 +175,7 @@ export default function AppHome() {
               )}
               {!isLoading && searchResults.length === 0 && query && (
                 <div className="p-4 text-center text-gray-600 dark:text-gray-400">
-                  No neighborhoods found for "{query}"
+                  No neighborhoods found for &quot;{query}&quot;
                 </div>
               )}
               {searchResults.map((neighborhood) => (
@@ -207,7 +201,7 @@ export default function AppHome() {
         {searchResults.length > 0 && !showSuggestions && (
           <motion.div className="space-y-6" variants={containerVariants}>
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-              Search Results for "{query}"
+              Search Results for &quot;{query}&quot;
             </h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {searchResults.map((neighborhood, index) => (
