@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from backend.routes import personalize, summary
+from backend.maps import router as maps_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -28,6 +29,7 @@ app.add_middleware(
 )
 
 # Register routes
+app.include_router(maps_router)
 app.include_router(personalize.router)
 app.include_router(summary.router)
 

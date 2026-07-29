@@ -1,298 +1,233 @@
 "use client";
 
-import { useState, useEffect, Suspense, lazy } from "react";
+import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { motion } from "framer-motion";
-import { DEMO_NEIGHBORHOODS, getPersonalizedScore } from "@/constants/demo-data";
-import { UserProfile } from "@/constants/profiles";
-import {
-  DashboardHeader,
-  NeighborhoodStats,
-  ScoreCategoryBreakdown,
-  ProfileSelector,
-  AISummaryCard,
-  QuickActions,
-} from "@/components/dashboard";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
-
-const MapPreview = lazy(() => import("@/components/dashboard").then(m => ({ default: m.MapPreview })));
-const RecentSearches = lazy(() => import("@/components/dashboard").then(m => ({ default: m.RecentSearches })));
+import { apiClient } from "@/lib/api";
+import { NeighborhoodResponse } from "@/types/api";
+import { Loader2, ChevronLeft, MapPin } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 interface CategoryScore {
-  category: string;
-  score: number;
-  rawScore?: number;
-  delta?: number;
-}
-
-interface RecentSearch {
-  id: string;
   name: string;
-  location: string;
-  timestamp: Date;
+  score: number;
+  description: string;
 }
 
-export default function NeighborhoodDashboard() {
+export default function NeighborhoodPage() {
   const router = useRouter();
   const params = useParams();
-  const id = typeof params.id === 'string' ? params.id : '';
-  const [neighborhood, setNeighborhood] = useState(
-    DEMO_NEIGHBORHOODS.find((n) => n.id === id) || DEMO_NEIGHBORHOODS[0]
-  );
-  const [selectedProfile, setSelectedProfile] = useState<UserProfile | null>(
-    null
-  );
-  const [categoryScores, setCategoryScores] = useState<CategoryScore[]>([]);
-  const [summary, setSummary] = useState("");
-  const [loadingScore, setLoadingScore] = useState(true);
-  const [loadingSummary, setLoadingSummary] = useState(false);
-  const [recentSearches, setRecentSearches] = useLocalStorage<RecentSearch[]>(
-    "recentSearches",
-    []
-  );
+  const neighborhoodId = typeof params.id === "string" ? parseInt(params.id) : null;
+
+  const [neighborhood, setNeighborhood] = useState<NeighborhoodResponse | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setLoadingScore(true);
-    const timer = setTimeout(() => {
-      const scores: CategoryScore[] = Object.entries(
-        neighborhood.categoryScores
-      ).map(([category, score]) => ({
-        category,
-        score,
-        rawScore: score,
-        delta: 0,
-      }));
-      setCategoryScores(scores);
-      setLoadingScore(false);
-    }, 1000);
+    const fetchNeighborhood = async () => {
+      if (!neighborhoodId) {
+        setError("Invalid neighborhood ID");
+        setIsLoading(false);
+        return;
+      }
 
-    return () => clearTimeout(timer);
-  }, [neighborhood]);
+      setIsLoading(true);
+      setError(null);
 
-  useEffect(() => {
-    const exists = recentSearches.some((s) => s.id === neighborhood.id);
-    if (!exists) {
-      const newSearch: RecentSearch = {
-        id: neighborhood.id,
-        name: neighborhood.name,
-        location: neighborhood.location,
-        timestamp: new Date(),
-      };
-      setRecentSearches([newSearch, ...recentSearches.slice(0, 4)]);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [neighborhood.id, neighborhood.name, neighborhood.location]);
+      try {
+        const response = await apiClient.get<NeighborhoodResponse>(
+          `/api/maps/neighborhood/${neighborhoodId}`
+        );
+        setNeighborhood(response.data);
+      } catch (err: any) {
+        console.error("Failed to fetch neighborhood:", err);
+        setError(
+          err.response?.data?.detail ||
+          "Failed to load neighborhood. Please try again."
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-  const handleProfileSelect = (profile: UserProfile) => {
-    setSelectedProfile(profile);
-    setLoadingSummary(true);
+    fetchNeighborhood();
+  }, [neighborhoodId]);
 
-    const timer = setTimeout(() => {
-      const personalized = getPersonalizedScore(
-        neighborhood.baseScore,
-        profile,
-        neighborhood.categoryScores
-      );
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-primary/5 via-white to-gray-50 dark:from-primary/10 dark:via-gray-950 dark:to-gray-900 flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="w-8 h-8 text-primary animate-spin" />
+          <p className="text-gray-600 dark:text-gray-400">
+            Loading neighborhood data...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
-      const updatedScores: CategoryScore[] = categoryScores.map((cat) => ({
-        ...cat,
-        rawScore: cat.score,
-        score: Math.round(cat.score * (1 + (personalized.delta / 100) * 0.3)),
-        delta:
-          Math.round(cat.score * (1 + (personalized.delta / 100) * 0.3)) -
-          cat.score,
-      }));
+  if (error || !neighborhood) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-primary/5 via-white to-gray-50 dark:from-primary/10 dark:via-gray-950 dark:to-gray-900 flex items-center justify-center">
+        <div className="text-center max-w-md">
+          <p className="text-red-600 dark:text-red-400 mb-4">{error}</p>
+          <Button onClick={() => router.back()} variant="outline">
+            Go Back
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
-      setCategoryScores(updatedScores);
-      setSummary(personalized.summary);
-      setLoadingSummary(false);
-    }, 1500);
-
-    return () => clearTimeout(timer);
-  };
-
-  const handleSearchNew = () => {
-    router.push("/app");
-  };
-
-  const handleShare = () => {
-    if (navigator.share) {
-      navigator.share({
-        title: `${neighborhood.name} - LocalLens Score`,
-        text: `Check out the LocalLens score for ${neighborhood.name}: ${neighborhood.baseScore}/100`,
-        url: window.location.href,
-      });
-    } else {
-      navigator.clipboard.writeText(window.location.href);
-      alert("Link copied to clipboard!");
-    }
-  };
-
-  const handleExport = () => {
-    const content = `
-LocalLens Report: ${neighborhood.name}
-
-Overall Score: ${neighborhood.baseScore}/100
-
-Categories:
-${categoryScores.map((c) => `${c.category}: ${c.score}/100`).join("\n")}
-
-Selected Profile: ${selectedProfile || "None"}
-
-Summary:
-${summary}
-
-Generated: ${new Date().toLocaleDateString()}
-    `;
-
-    const blob = new Blob([content], { type: "text/plain" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${neighborhood.name}-score.txt`;
-    a.click();
-  };
-
-  const handleViewMap = () => {
-    const mapsUrl = `https://www.google.com/maps/@${neighborhood.id}`;
-    window.open(mapsUrl, "_blank");
-  };
-
-  const handleRecentSearchSelect = (id: string) => {
-    const selected = DEMO_NEIGHBORHOODS.find((n) => n.id === id);
-    if (selected) {
-      setNeighborhood(selected);
-      setSelectedProfile(null);
-      setSummary("");
-    }
-  };
-
-  const handleClearSearch = (id: string) => {
-    setRecentSearches(recentSearches.filter((s) => s.id !== id));
+  const handlePersonalize = () => {
+    router.push(`/app/personalize?neighborhoodId=${neighborhoodId}`);
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-gray-50/50 to-gray-100/30 dark:from-gray-950 dark:via-primary/5 dark:to-gray-900 relative overflow-hidden">
-      {/* Animated background elements */}
+    <div className="min-h-screen bg-gradient-to-b from-primary/5 via-white to-gray-50 dark:from-primary/10 dark:via-gray-950 dark:to-gray-900">
       <motion.div
-        className="absolute inset-0 overflow-hidden pointer-events-none -z-10"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8 }}
+        className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
       >
-        <motion.div
-          className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl"
-          animate={{
-            y: [0, -30, 0],
-            x: [0, 30, 0],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
-        <motion.div
-          className="absolute bottom-0 left-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl"
-          animate={{
-            y: [0, 30, 0],
-            x: [0, -30, 0],
-          }}
-          transition={{
-            duration: 10,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 1,
-          }}
-        />
-      </motion.div>
-
-      <DashboardHeader
-        neighborhoodName={neighborhood.name}
-        location={neighborhood.location}
-        state={neighborhood.state}
-        onBack={handleSearchNew}
-        onShare={handleShare}
-      />
-
-      <main className="relative z-10 max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-12 sm:py-16 md:py-20">
-        <div className="space-y-16 sm:space-y-20">
-          {loadingScore ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[...Array(4)].map((_, i) => (
-                <div key={i} className="rounded-lg">
-                  <Skeleton className="h-48 w-full" />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <NeighborhoodStats
-              score={neighborhood.baseScore}
-              population={neighborhood.population}
-              walkScore={72}
-              priceIndex={85}
-            />
-          )}
-
-          {loadingScore ? (
-            <div className="space-y-4">
-              <Skeleton className="h-8 w-64" />
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {[...Array(6)].map((_, i) => (
-                  <Skeleton key={i} className="h-40 w-full" />
-                ))}
-              </div>
-            </div>
-          ) : (
-            <ScoreCategoryBreakdown
-              scores={categoryScores}
-              showComparison={selectedProfile !== null}
-            />
-          )}
-
-          <ProfileSelector
-            selectedProfile={selectedProfile}
-            onSelect={handleProfileSelect}
-            loading={loadingSummary}
-          />
-
-          {selectedProfile && (
-            <AISummaryCard
-              summary={summary}
-              profile={selectedProfile}
-              loading={loadingSummary}
-            />
-          )}
-
-          <QuickActions
-            onSearchNew={handleSearchNew}
-            onShare={handleShare}
-            onExport={handleExport}
-            onViewMap={handleViewMap}
-          />
-
-          <Suspense fallback={<div className="h-80 bg-gray-100 dark:bg-gray-800 rounded-lg animate-pulse" />}>
-            <MapPreview
-              latitude={40.6782}
-              longitude={-73.9442}
-              neighborhoodName={neighborhood.name}
-              onViewFullMap={handleViewMap}
-            />
-          </Suspense>
-
-          {recentSearches.length > 0 && (
-            <Suspense fallback={<div className="space-y-2">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-16" />)}</div>}>
-              <RecentSearches
-                searches={recentSearches}
-                onSelect={handleRecentSearchSelect}
-                onClear={handleClearSearch}
-                maxItems={5}
-              />
-            </Suspense>
-          )}
+        {/* Header */}
+        <div className="flex items-center gap-4 mb-8">
+          <Button
+            onClick={() => router.back()}
+            variant="outline"
+            size="sm"
+            className="gap-2"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            Back
+          </Button>
         </div>
-      </main>
+
+        {/* Neighborhood Info */}
+        <motion.div
+          className="mb-12"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+        >
+          <h1 className="text-5xl font-bold text-gray-900 dark:text-white mb-2">
+            {neighborhood.name}
+          </h1>
+          <div className="flex items-center gap-2 text-xl text-gray-600 dark:text-gray-400 mb-6">
+            <MapPin className="w-5 h-5" />
+            <span>
+              {neighborhood.city}, {neighborhood.state}
+            </span>
+          </div>
+
+          {/* Key Stats */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <Card className="p-4 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
+                Overall Score
+              </p>
+              <p className="text-3xl font-bold text-primary">
+                {neighborhood.overall_score}/100
+              </p>
+            </Card>
+
+            <Card className="p-4 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
+                Population
+              </p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                {(neighborhood.population / 1000000).toFixed(1)}M
+              </p>
+            </Card>
+
+            <Card className="p-4 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
+                Area
+              </p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                {neighborhood.area_sqmi.toFixed(2)} sq mi
+              </p>
+            </Card>
+
+            <Card className="p-4 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
+                Metrics
+              </p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                {neighborhood.metrics.length}
+              </p>
+            </Card>
+          </div>
+        </motion.div>
+
+        {/* Metrics Breakdown */}
+        <motion.div
+          className="mb-12"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+        >
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
+            Score Breakdown
+          </h2>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {neighborhood.metrics.map((metric, index) => (
+              <motion.div
+                key={metric.name}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.3 + index * 0.1 }}
+              >
+                <Card className="p-6 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 h-full">
+                  <div className="flex items-start justify-between mb-4">
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                      {metric.name}
+                    </h3>
+                    <span className="text-2xl font-bold text-primary">
+                      {metric.score}
+                    </span>
+                  </div>
+
+                  {/* Score Bar */}
+                  <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-3">
+                    <motion.div
+                      className="bg-primary rounded-full h-2"
+                      initial={{ width: 0 }}
+                      animate={{ width: `${metric.score}%` }}
+                      transition={{ duration: 0.8, delay: 0.5 + index * 0.1 }}
+                    />
+                  </div>
+
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    {metric.description}
+                  </p>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* CTA */}
+        <motion.div
+          className="text-center py-12"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
+        >
+          <p className="text-gray-600 dark:text-gray-400 mb-6">
+            Get a personalized score based on your priorities
+          </p>
+          <Button
+            onClick={handlePersonalize}
+            size="lg"
+            className="gap-2"
+          >
+            Personalize My Score
+          </Button>
+        </motion.div>
+      </motion.div>
     </div>
   );
 }
