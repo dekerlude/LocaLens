@@ -4,9 +4,9 @@
   "description": "AI-powered neighborhood scoring application with personalized insights",
   "private": true,
   "scripts": {
-    "dev": "concurrently \"next dev\" \"cd backend && python -m uvicorn app:app --reload\"",
+    "dev": "concurrently \"next dev\" \"python -m uvicorn backend.app:app --reload\"",
     "dev:frontend": "next dev",
-    "dev:backend": "cd backend && python -m uvicorn app:app --reload",
+    "dev:backend": "python -m uvicorn backend.app:app --reload",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
