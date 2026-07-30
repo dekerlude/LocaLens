@@ -1,32 +1,35 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
+import { motion } from "framer-motion"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-full font-sans font-bold uppercase tracking-[0.25em] transition-all duration-400 ease-premium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:-translate-y-[2px] active:translate-y-0",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-all duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 dark:focus-visible:ring-offset-primary-light",
   {
     variants: {
       variant: {
         default:
-          "bg-forest text-cream hover:bg-forest/90 shadow-sm hover:shadow-md",
+          "bg-primary text-white hover:bg-primary-hover shadow-sm hover:shadow-md active:shadow-xs dark:bg-primary dark:hover:bg-primary-hover",
         secondary:
-          "bg-sage text-forest hover:bg-sage/85 border border-forest/10 hover:shadow-sm",
+          "bg-gray-100 text-text-primary hover:bg-gray-200 shadow-xs hover:shadow-sm dark:bg-gray-700 dark:text-text-primary dark:hover:bg-gray-600",
         outline:
-          "border-2 border-forest bg-transparent text-forest hover:bg-olive/45",
+          "border border-border bg-white text-text-primary hover:bg-gray-50 hover:border-gray-400 dark:border-border dark:bg-transparent dark:text-text-primary dark:hover:bg-gray-800",
         ghost:
-          "text-forest hover:bg-[#ccd5ae]/20",
+          "text-text-primary hover:bg-gray-50 dark:text-text-primary dark:hover:bg-gray-800",
         danger:
-          "bg-danger text-white hover:bg-danger/90 hover:shadow-sm",
+          "bg-danger text-white hover:bg-danger-active shadow-sm hover:shadow-md dark:bg-danger dark:hover:bg-red-600",
         success:
-          "bg-forest text-cream hover:bg-forest/90 hover:shadow-sm",
+          "bg-success text-white hover:bg-success-active shadow-sm hover:shadow-md dark:bg-success dark:hover:bg-green-600",
+        "gradient-primary":
+          "bg-gradient-primary text-white shadow-md hover:shadow-lg dark:shadow-lg",
       },
       size: {
-        xs: "h-8 px-4 text-[10px]",
-        sm: "h-10 px-5 text-xs",
-        md: "h-12 px-6 text-xs",
-        lg: "h-14 px-8 text-sm",
-        xl: "h-16 px-10 text-sm",
-        icon: "h-12 w-12 p-0",
+        xs: "h-8 px-3 text-xs",
+        sm: "h-9 px-3.5 text-xs font-medium",
+        md: "h-10 px-4 text-sm font-medium",
+        lg: "h-11 px-5 text-base font-medium",
+        xl: "h-12 px-6 text-base font-medium",
+        icon: "h-10 w-10 p-0",
       },
     },
     defaultVariants: {
@@ -42,10 +45,13 @@ export interface ButtonProps
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, ...props }, ref) => (
-    <button
+    <motion.button
       ref={ref}
       className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
+      whileHover={{ y: -1 }}
+      whileTap={{ scale: 0.98 }}
+      transition={{ type: "spring", stiffness: 300, damping: 20 }}
+      {...(props as any)}
     />
   )
 )
