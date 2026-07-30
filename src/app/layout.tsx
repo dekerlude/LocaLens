@@ -15,7 +15,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="bg-primary text-text-primary">
+      <body className="bg-primary text-text-primary min-h-screen relative">
+        <div className="paper-texture" aria-hidden="true" />
         <RootLayoutClient>{children}</RootLayoutClient>
       </body>
     </html>

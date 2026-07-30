@@ -4,6 +4,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from backend.schemas.neighborhood import PersonalizationRequest, PersonalizedScoreResponse
 from backend.services.scoring import calculate_personalized_score
+from backend.services.personalization import get_neighborhood_factors
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/personalize", tags=["personalize"])
@@ -43,31 +44,12 @@ async def personalize_score(request: PersonalizationRequest):
                 detail="Priorities must be unique"
             )
 
-        # Load neighborhood data
-        data = load_neighborhoods()
-        neighborhood = None
-        for n in data["neighborhoods"]:
-            if n["id"] == request.neighborhood_id:
-                neighborhood = n
-                break
-
-        if not neighborhood:
-            logger.warning(f"Neighborhood not found: {request.neighborhood_id}")
+        # Resolve neighborhood factors and name
+        try:
+            name, neighborhood_metrics = get_neighborhood_factors(request.neighborhood_id)
+        except Exception as e:
+            logger.warning(f"Neighborhood lookup failed for {request.neighborhood_id}: {e}")
             raise HTTPException(status_code=404, detail="Neighborhood not found")
-
-        # Map 6 database metrics to 10 priority factors
-        neighborhood_metrics = {
-            'safety': neighborhood.get('safety', 50),
-            'environment': neighborhood.get('environment', 50),
-            'transport': neighborhood.get('connectivity', 50),
-            'amenities': neighborhood.get('infrastructure', 50),  # Base amenities on infrastructure
-            'schools': neighborhood.get('education', 50),
-            'healthcare': neighborhood.get('healthcare', 50),
-            'affordability': 50,  # Not in database, default to 50
-            'nightlife': 50,  # Not in database, default to 50
-            'parks': neighborhood.get('environment', 50),  # Base on environment
-            'traffic': 100 - neighborhood.get('connectivity', 50),  # Inverse of connectivity
-        }
 
         # Calculate personalized score
         result = calculate_personalized_score(neighborhood_metrics, request.priorities)

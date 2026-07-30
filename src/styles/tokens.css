@@ -1,6 +1,8 @@
 :root {
-  /* Typography Scale - Apple-inspired */
-  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+  /* Typography Scale */
+  --font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Anton", sans-serif;
+  
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-base: 1rem;
@@ -9,7 +11,9 @@
   --font-size-2xl: 1.5rem;
   --font-size-3xl: 1.875rem;
   --font-size-4xl: 2.25rem;
-  --font-size-5xl: 3rem;
+  --font-size-5xl: 3.5rem;
+  --font-size-6xl: 5rem;
+  --font-size-7xl: 7.5rem;
 
   /* Font Weights */
   --font-weight-regular: 400;
@@ -18,57 +22,50 @@
   --font-weight-bold: 700;
 
   /* Line Heights */
-  --line-height-tight: 1.2;
+  --line-height-tight: 1.1;
   --line-height-normal: 1.5;
-  --line-height-relaxed: 1.75;
+  --line-height-relaxed: 1.7;
 
-  /* Colors - Premium Neutral Palette (Brown Theme) */
-  --color-bg-primary: #faf8f3;
-  --color-bg-secondary: #f5f1eb;
-  --color-bg-tertiary: #ede7dd;
-  --color-bg-quaternary: #e5ddd0;
+  /* Surfaces - Editorial Palette */
+  --color-bg-primary: #fefae0; /* Cream */
+  --color-bg-secondary: #e9edc9; /* Olive */
+  --color-bg-tertiary: #ccd5ae; /* Sage */
+  --color-bg-quaternary: #a3b18a; /* Moss */
 
-  --color-text-primary: #3e2723;
-  --color-text-secondary: #5d4037;
-  --color-text-tertiary: #8d6e63;
-  --color-text-quaternary: #a1887f;
+  /* Typography Colors - Forest Anchored */
+  --color-text-primary: #01472e; /* Forest */
+  --color-text-secondary: rgba(1, 71, 46, 0.80);
+  --color-text-tertiary: rgba(1, 71, 46, 0.60);
+  --color-text-quaternary: rgba(1, 71, 46, 0.40);
 
-  --color-border: #d7ccc8;
-  --color-border-light: #efebe9;
+  /* Borders */
+  --color-border: rgba(1, 71, 46, 0.15);
+  --color-border-light: rgba(1, 71, 46, 0.08);
+  --color-border-dark: rgba(1, 71, 46, 0.25);
 
-  /* Colors - Premium Primary (Warm Brown) */
-  --color-primary: #8d6e63;
-  --color-primary-hover: #6d4c41;
-  --color-primary-active: #5d4037;
-  --color-primary-light: #f5f1eb;
-  --color-primary-lighter: #faf8f3;
+  /* Primary Accent - Forest */
+  --color-primary: #01472e;
+  --color-primary-hover: rgba(1, 71, 46, 0.90);
+  --color-primary-active: #01472e;
+  --color-primary-light: #ccd5ae;
+  --color-primary-lighter: #e9edc9;
 
-  /* Colors - Premium Semantic */
-  --color-success: #558b84;
-  --color-success-light: #f1f8f4;
-  --color-warning: #d4945a;
-  --color-warning-light: #fef6f0;
-  --color-danger: #d4696f;
-  --color-danger-light: #fef5f5;
-  --color-info: #7a9ec9;
-  --color-info-light: #f0f6f8;
+  /* Accent Highlight - Moss */
+  --color-accent: #a3b18a;
+  --color-accent-hover: rgba(163, 177, 138, 0.85);
+  --color-accent-light: rgba(254, 250, 224, 0.90);
 
-  /* Score Colors - Premium Gradient-ready */
-  --color-score-excellent: #558b84;
-  --color-score-good: #d4945a;
-  --color-score-fair: #b87d4e;
-  --color-score-poor: #d4696f;
+  /* Semantic Colors - Soft Muted & Desaturated */
+  --color-success: #01472e; /* Forest serves as success / positive */
+  --color-success-light: #e9edc9;
+  --color-warning: #854d0e; /* Desaturated warm bronze */
+  --color-warning-light: #fefae0;
+  --color-danger: #7f1d1d; /* Desaturated deep red-brown */
+  --color-danger-light: rgba(127, 29, 29, 0.1);
+  --color-info: #1e3a8a;
+  --color-info-light: #eff6ff;
 
-  /* Gradient anchors for responsive dark-mode gradients */
-  --gradient-primary-from: #a0826d;
-  --gradient-primary-to: #6d4c41;
-  --gradient-success-from: #8d6e63;
-  --gradient-success-to: #6d4c41;
-  --gradient-premium-from: #a0826d;
-  --gradient-premium-mid: #8d6e63;
-  --gradient-premium-to: #6d4c41;
-
-  /* Spacing System - 4px baseline (Apple/Linear style) */
+  /* Spacing System */
   --space-0: 0;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -82,30 +79,32 @@
   --space-20: 5rem;
   --space-24: 6rem;
 
-  /* Border Radius - Linear/Apple style (consistent) */
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.25rem;
+  /* Border Radius - Modern Soft Corners */
+  --radius-sm: 0.75rem;
+  --radius-md: 1.5rem;
+  --radius-lg: 2rem;
+  --radius-xl: 2.5rem;   /* Cards */
+  --radius-2xl: 3rem;    /* Images */
+  --radius-3xl: 5rem;    /* Large Sections */
   --radius-full: 9999px;
 
-  /* Shadows - Premium glassmorphic */
+  /* Shadows - Deep, Forest-tinted (rgba(1, 71, 46, 0.20)) */
   --shadow-none: none;
-  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
-  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
-  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+  --shadow-xs: 0 2px 6px 0 rgba(1, 71, 46, 0.05);
+  --shadow-sm: 0 4px 12px 0 rgba(1, 71, 46, 0.08);
+  --shadow-md: 0 12px 28px -4px rgba(1, 71, 46, 0.15);
+  --shadow-lg: 0 24px 48px -8px rgba(1, 71, 46, 0.20);
+  --shadow-xl: 0 40px 80px -12px rgba(1, 71, 46, 0.22);
+  --shadow-2xl: 0 48px 96px -16px rgba(1, 71, 46, 0.26);
 
-  /* Glassmorphism (modern backdrop effect) */
-  --glass-bg: rgba(255, 255, 255, 0.8);
-  --glass-border: rgba(255, 255, 255, 0.2);
-  --glass-backdrop: blur(10px);
+  /* Glassmorphism - Toned down */
+  --glass-bg: rgba(254, 250, 224, 0.85);
+  --glass-border: rgba(1, 71, 46, 0.1);
+  --glass-backdrop: blur(12px);
 
-  /* Transitions */
-  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.6, 1);
-  --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  /* Transitions - cubic-bezier(0.16, 1, 0.3, 1) */
+  --transition-fast: 250ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-base: 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-slow: 1200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 

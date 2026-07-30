@@ -6,27 +6,27 @@ import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const chipVariants = cva(
-  "inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-fast hover:shadow-sm dark:hover:shadow-md",
+  "inline-flex items-center gap-2 rounded-full transition-all duration-400 ease-premium hover:shadow-md",
   {
     variants: {
       variant: {
         default:
-          "border border-primary bg-primary/10 text-primary dark:bg-primary/20",
+          "border border-primary bg-primary/5 text-primary",
         secondary:
-          "border border-gray-300 bg-gray-50 text-text-primary dark:border-gray-600 dark:bg-gray-800",
+          "border border-primary/20 bg-secondary text-text-primary",
         success:
-          "border border-success bg-success/10 text-success dark:bg-success/20",
+          "border border-[#01472e] bg-[#ccd5ae]/30 text-[#01472e]",
         warning:
-          "border border-warning bg-warning/10 text-warning dark:bg-warning/20",
+          "border border-[#854d0e] bg-[#fefae0]/50 text-[#854d0e]",
         danger:
-          "border border-danger bg-danger/10 text-danger dark:bg-danger/20",
+          "border border-[#7f1d1d] bg-[#7f1d1d]/5 text-[#7f1d1d]",
         outline:
-          "border border-border bg-transparent text-text-secondary dark:border-border",
+          "border border-primary/30 bg-transparent text-text-secondary",
       },
       size: {
-        sm: "text-xs px-2.5 py-1",
-        md: "text-sm px-3 py-1.5",
-        lg: "text-base px-4 py-2",
+        sm: "text-[9px] font-sans font-bold uppercase tracking-[0.15em] px-3 py-1",
+        md: "text-[10px] font-sans font-bold uppercase tracking-[0.15em] px-4 py-1.5",
+        lg: "text-xs font-sans font-bold uppercase tracking-[0.2em] px-5 py-2",
       },
     },
     defaultVariants: {

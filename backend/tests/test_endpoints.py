@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 # Add parent directory to path so we can import backend modules
-sys.path.insert(0, str(Path(__file__).parent.parent))
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from fastapi.testclient import TestClient
 from backend.app import app
@@ -141,7 +141,7 @@ def test_personalize_endpoint():
             "priorities": ["Safety & Crime", "Schools"]
         }
         response = client.post("/personalize", json=payload_invalid)
-        assert response.status_code == 400
+        assert response.status_code == 422
         print("[OK] Invalid priorities count validation passed")
 
         # Test duplicate priorities
@@ -156,7 +156,7 @@ def test_personalize_endpoint():
             ]
         }
         response = client.post("/personalize", json=payload_duplicate)
-        assert response.status_code == 400
+        assert response.status_code == 422
         print("[OK] Duplicate priorities validation passed")
 
         # Test neighborhood not found

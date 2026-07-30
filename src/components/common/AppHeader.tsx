@@ -1,14 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { User, Home, Menu, X } from "lucide-react";
+import { User, Compass, Layers, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
+import { AnimatePresence, motion } from "framer-motion";
 
-const navItems = [
-  { name: "Home", href: "/app", icon: Home },
-  { name: "Profile", href: "/app/profile", icon: User },
+const centerNavItems = [
+  { name: "Explore", href: "/app", icon: Compass },
+  { name: "Compare", href: "/app/compare", icon: Layers },
 ];
 
 export function AppHeader() {
@@ -29,141 +30,81 @@ export function AppHeader() {
 
   return (
     <>
-      <motion.header
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="sticky top-0 z-40 w-full"
+      <header
+        className={cn(
+          "fixed top-0 left-0 right-0 z-50 w-full transition-all duration-500 ease-premium border-b",
+          scrolled
+            ? "bg-bg-primary/80 backdrop-blur-md border-[#01472e]/10 shadow-md py-4"
+            : "bg-transparent border-transparent py-6"
+        )}
         role="banner"
         aria-label="Application navigation"
       >
-        {/* Glassmorphic background */}
-        <motion.div
-          className="absolute inset-0 border-b border-border"
-          animate={{
-            backgroundColor: scrolled
-              ? "rgba(250, 248, 243, 0.95)"
-              : "rgba(250, 248, 243, 0.9)",
-            backdropFilter: scrolled ? "blur(12px)" : "blur(8px)",
-          }}
-          transition={{ duration: 0.3 }}
-          style={{
-            background: scrolled
-              ? "rgba(250, 248, 243, 0.95)"
-              : "rgba(250, 248, 243, 0.9)",
-            backdropFilter: scrolled ? "blur(12px)" : "blur(8px)",
-          }}
-        />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            {/* Logo */}
-            <Link href="/" className="flex-shrink-0">
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                className="flex items-center gap-2 group"
-              >
-                <div className="w-8 h-8 rounded-lg bg-gradient-primary flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
-                  <span className="text-text-primary font-bold text-lg">L</span>
-                </div>
-                <span className="text-lg font-semibold text-text-primary hidden sm:inline bg-gradient-to-r from-primary to-primary-hover bg-clip-text text-transparent">
-                  LocalLens
-                </span>
-              </motion.div>
+        <div className="max-w-7xl mx-auto px-6 sm:px-8">
+          <div className="flex items-center justify-between h-8">
+            {/* Logo Left */}
+            <Link
+              href="/"
+              className="flex-shrink-0 flex items-center gap-2 group transition-all duration-300 hover:opacity-80"
+            >
+              <span className="text-xl sm:text-2xl font-display uppercase tracking-widest text-[#01472e]">
+                LocalLens
+              </span>
             </Link>
 
-            {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center gap-2">
-              {navItems.map((item) => {
-                const Icon = item.icon;
+            {/* Desktop Navigation Centered */}
+            <nav className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
+              {centerNavItems.map((item) => {
                 const active = isActive(item.href);
 
                 return (
                   <Link key={item.href} href={item.href}>
-                    <motion.button
-                      whileHover={{ y: -2 }}
-                      whileTap={{ scale: 0.95 }}
-                      transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                      className="relative px-4 py-2 rounded-md text-sm font-medium transition-all duration-base"
+                    <span
+                      className={cn(
+                        "relative text-[10px] font-sans font-bold uppercase tracking-[0.25em] py-1 transition-all duration-300 cursor-pointer block",
+                        active
+                          ? "text-[#01472e]"
+                          : "text-[#01472e]/60 hover:text-[#01472e]"
+                      )}
                     >
-                      {/* Active indicator background */}
+                      {item.name}
                       {active && (
-                        <motion.div
-                          layoutId="activeIndicator"
-                          className="absolute inset-0 bg-primary/10 rounded-md"
-                          transition={{
-                            type: "spring",
-                            stiffness: 300,
-                            damping: 30,
-                          }}
+                        <motion.span
+                          layoutId="activeHeaderTab"
+                          className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#01472e] rounded-full"
+                          transition={{ type: "spring", stiffness: 380, damping: 30 }}
                         />
                       )}
-
-                      {/* Hover background */}
-                      <motion.div
-                        className="absolute inset-0 bg-white/0 hover:bg-white/5 dark:hover:bg-white/10 rounded-md"
-                        transition={{ duration: 0.2 }}
-                      />
-
-                      {/* Content */}
-                      <span className="relative flex items-center gap-2 text-text-primary">
-                        <motion.div
-                          animate={active ? { scale: 1.1 } : { scale: 1 }}
-                          transition={{ duration: 0.3 }}
-                        >
-                          <Icon className="w-4 h-4" />
-                        </motion.div>
-                        {item.name}
-                        {active && (
-                          <motion.div
-                            className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
-                            layoutId="activeUnderline"
-                            transition={{
-                              type: "spring",
-                              stiffness: 300,
-                              damping: 30,
-                            }}
-                          />
-                        )}
-                      </span>
-                    </motion.button>
+                    </span>
                   </Link>
                 );
               })}
             </nav>
 
+            {/* Desktop Profile Right */}
+            <div className="hidden md:flex items-center">
+              <Link href="/app/profile">
+                <button
+                  className={cn(
+                    "flex items-center gap-2 rounded-full px-4 py-2 border text-[10px] font-sans font-bold uppercase tracking-[0.25em] transition-all duration-300",
+                    isActive("/app/profile")
+                      ? "border-[#01472e] bg-[#01472e] text-[#fefae0]"
+                      : "border-[#01472e]/20 text-[#01472e] hover:border-[#01472e] hover:bg-[#01472e]/5"
+                  )}
+                >
+                  <User className="w-3.5 h-3.5" />
+                  Profile
+                </button>
+              </Link>
+            </div>
+
             {/* Mobile menu button */}
-            <motion.button
-              whileTap={{ scale: 0.95 }}
+            <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-md hover:bg-primary/10 transition-colors"
+              className="md:hidden p-2 rounded-full text-[#01472e] hover:bg-secondary transition-colors"
             >
-              <AnimatePresence mode="wait">
-                {mobileMenuOpen ? (
-                  <motion.div
-                    key="close"
-                    initial={{ rotate: -90, opacity: 0 }}
-                    animate={{ rotate: 0, opacity: 1 }}
-                    exit={{ rotate: 90, opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <X className="w-5 h-5 text-text-primary" />
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="menu"
-                    initial={{ rotate: 90, opacity: 0 }}
-                    animate={{ rotate: 0, opacity: 1 }}
-                    exit={{ rotate: -90, opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <Menu className="w-5 h-5 text-text-primary" />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.button>
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
 
           {/* Mobile Navigation */}
@@ -173,57 +114,48 @@ export function AppHeader() {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.3 }}
-                className="md:hidden overflow-hidden border-t border-border/30"
+                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                className="md:hidden overflow-hidden border-t border-[#01472e]/10 bg-bg-primary mt-4"
               >
-                <nav className="flex flex-col gap-1 py-4">
-                  {navItems.map((item) => {
-                    const Icon = item.icon;
+                <nav className="flex flex-col gap-2 py-4">
+                  {centerNavItems.map((item) => {
                     const active = isActive(item.href);
 
                     return (
-                      <Link key={item.href} href={item.href}>
-                        <motion.button
-                          onClick={() => setMobileMenuOpen(false)}
-                          whileHover={{ x: 4 }}
-                          whileTap={{ scale: 0.98 }}
-                          className="w-full text-left px-4 py-2.5 rounded-md flex items-center gap-3 transition-colors"
+                      <Link key={item.href} href={item.href} onClick={() => setMobileMenuOpen(false)}>
+                        <button
+                          className={cn(
+                            "w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 transition-colors text-xs font-bold uppercase tracking-[0.2em]",
+                            active
+                              ? "bg-[#ccd5ae]/40 text-[#01472e]"
+                              : "text-[#01472e] hover:bg-secondary"
+                          )}
                         >
-                          {/* Active background */}
-                          {active && (
-                            <motion.div
-                              layoutId="mobileActiveIndicator"
-                              className="absolute inset-0 bg-primary/10 rounded-md -z-10"
-                              transition={{
-                                type: "spring",
-                                stiffness: 300,
-                                damping: 30,
-                              }}
-                            />
-                          )}
-
-                          <Icon className="w-4 h-4 text-text-primary" />
-                          <span className="text-sm font-medium text-text-primary">
-                            {item.name}
-                          </span>
-                          {active && (
-                            <motion.div
-                              initial={{ scale: 0 }}
-                              animate={{ scale: 1 }}
-                              exit={{ scale: 0 }}
-                              className="ml-auto w-2 h-2 rounded-full bg-primary"
-                            />
-                          )}
-                        </motion.button>
+                          <item.icon className="w-4 h-4" />
+                          {item.name}
+                        </button>
                       </Link>
                     );
                   })}
+                  <Link href="/app/profile" onClick={() => setMobileMenuOpen(false)}>
+                    <button
+                      className={cn(
+                        "w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 transition-colors text-xs font-bold uppercase tracking-[0.2em] border-t border-[#01472e]/10 mt-2",
+                        isActive("/app/profile")
+                          ? "bg-[#ccd5ae]/40 text-[#01472e]"
+                          : "text-[#01472e] hover:bg-secondary"
+                      )}
+                    >
+                      <User className="w-4 h-4" />
+                      Profile
+                    </button>
+                  </Link>
                 </nav>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
-      </motion.header>
+      </header>
     </>
   );
 }

@@ -50,7 +50,6 @@ export function ComparisonRecommendation({
   profile,
 }: ComparisonRecommendationProps) {
   const winnerName = winner === 1 ? neighborhood1 : neighborhood2;
-  const winnerColor = winner === 1 ? "from-blue-50 to-blue-100/50 dark:from-blue-950/20 dark:to-blue-900/20" : "from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/20";
 
   return (
     <motion.section
@@ -60,27 +59,25 @@ export function ComparisonRecommendation({
       className="space-y-6"
     >
       <div className="flex items-center gap-2">
-        <Zap className="w-6 h-6 text-primary" />
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+        <Zap className="w-5 h-5 text-forest" />
+        <h2 className="text-xs font-sans font-bold uppercase tracking-[0.2em] text-[#01472e]">
           AI Recommendation
         </h2>
       </div>
 
       {/* Winner recommendation card */}
       <motion.div variants={itemVariants}>
-        <Card
-          className={`p-8 bg-gradient-to-br ${winnerColor} border-0`}
-        >
-          <div className="space-y-4">
-            <div className="flex items-start gap-3">
-              <Badge className="bg-primary text-white gap-2 mt-1">
+        <Card className="p-10 bg-[#e9edc9] border border-[#01472e]/10 rounded-[2.5rem] shadow-sm">
+          <div className="space-y-5">
+            <div className="flex items-start gap-4 flex-wrap sm:flex-nowrap">
+              <Badge className="bg-forest text-cream px-3 py-1 text-[10px] font-sans font-bold uppercase tracking-wider rounded-full shadow-none border-none flex-shrink-0">
                 ✨ Best Match
               </Badge>
               <div className="flex-1">
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                  {winnerName} is the better choice for you
+                <h3 className="text-lg font-sans font-bold uppercase tracking-wide text-[#01472e] mb-3">
+                  {winnerName} matches your requirements best
                 </h3>
-                <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
+                <p className="text-sm text-[#01472e]/85 leading-relaxed font-sans font-medium">
                   {recommendation}
                 </p>
               </div>
@@ -90,28 +87,28 @@ export function ComparisonRecommendation({
       </motion.div>
 
       {/* Better For / Consider If Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {/* Better For */}
         <motion.div variants={itemVariants}>
-          <Card className="p-6 border-green-200 dark:border-green-900/50 bg-green-50 dark:bg-green-950/20 h-full">
+          <Card className="p-8 border border-[#01472e]/10 bg-[#fefae0] rounded-[2.5rem] h-full">
             <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
-                <h3 className="font-semibold text-gray-900 dark:text-white">
-                  Best for {profile}
+              <div className="flex items-center gap-3">
+                <CheckCircle className="w-5 h-5 text-forest" />
+                <h3 className="font-sans font-bold text-xs uppercase tracking-wider text-[#01472e]">
+                  Ideal for {profile ? profile : "selected profile"}
                 </h3>
               </div>
 
-              <ul className="space-y-2">
+              <ul className="space-y-3">
                 {betterFor.map((item, idx) => (
                   <motion.li
                     key={idx}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.5 + idx * 0.05, duration: 0.3 }}
-                    className="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300"
+                    className="flex items-start gap-2 text-xs font-sans font-semibold uppercase tracking-wide text-[#01472e]/80"
                   >
-                    <span className="text-green-600 dark:text-green-400 mt-0.5">
+                    <span className="text-forest mt-0.5">
                       →
                     </span>
                     <span>{item.text}</span>
@@ -124,25 +121,25 @@ export function ComparisonRecommendation({
 
         {/* Consider If */}
         <motion.div variants={itemVariants}>
-          <Card className="p-6 border-orange-200 dark:border-orange-900/50 bg-orange-50 dark:bg-orange-950/20 h-full">
+          <Card className="p-8 border border-[#7f1d1d]/15 bg-[#7f1d1d]/5 rounded-[2.5rem] h-full">
             <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <AlertCircle className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-                <h3 className="font-semibold text-gray-900 dark:text-white">
-                  Consider if You Need
+              <div className="flex items-center gap-3">
+                <AlertCircle className="w-5 h-5 text-[#7f1d1d]" />
+                <h3 className="font-sans font-bold text-xs uppercase tracking-wider text-[#7f1d1d]">
+                  Consider if you need
                 </h3>
               </div>
 
-              <ul className="space-y-2">
+              <ul className="space-y-3">
                 {considerIf.map((item, idx) => (
                   <motion.li
                     key={idx}
                     initial={{ opacity: 0, x: 10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.5 + idx * 0.05, duration: 0.3 }}
-                    className="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300"
+                    className="flex items-start gap-2 text-xs font-sans font-semibold uppercase tracking-wide text-[#7f1d1d]/80"
                   >
-                    <span className="text-orange-600 dark:text-orange-400 mt-0.5">
+                    <span className="text-[#7f1d1d] mt-0.5">
                       ⚠
                     </span>
                     <span>{item.text}</span>
@@ -157,10 +154,10 @@ export function ComparisonRecommendation({
       {/* Summary note */}
       <motion.div
         variants={itemVariants}
-        className="text-center p-4 bg-gray-100 dark:bg-gray-900 rounded-lg"
+        className="text-center p-5 bg-[#ccd5ae]/10 rounded-2xl border border-[#01472e]/5"
       >
-        <p className="text-sm text-gray-600 dark:text-gray-400">
-          Recommendation based on comprehensive analysis of 6 key factors{profile && ` and ${profile.toLowerCase()} profile preferences`}
+        <p className="text-[10px] font-sans font-bold uppercase tracking-wider text-[#01472e]/60">
+          Recommendation synthesized across six core performance vectors.
         </p>
       </motion.div>
     </motion.section>

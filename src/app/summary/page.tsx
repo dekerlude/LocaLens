@@ -1,8 +1,7 @@
 'use client'
 
-import { Suspense, useEffect, useState } from 'react'
+import React, { Suspense, useEffect, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
-import { motion } from 'framer-motion'
 import apiClient from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import AISummaryCard from '@/components/personalize/AISummaryCard'
@@ -11,8 +10,7 @@ import StrengthCard from '@/components/personalize/StrengthCard'
 import TradeoffCard from '@/components/personalize/TradeoffCard'
 import ErrorState from '@/components/personalize/ErrorState'
 import LoadingState from '@/components/personalize/LoadingState'
-import { AmbientBackground } from '@/components/common/AmbientBackground'
-import { ChevronLeft, Home } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 
 interface SummaryData {
   summary: string
@@ -27,11 +25,11 @@ function SummaryContent() {
   const [error, setError] = useState<string>('')
 
   const neighborhoodId = searchParams.get('neighborhoodId')
-  const priorities = searchParams.get('priorities')?.split(',') || []
+  const priorities = React.useMemo(() => searchParams.get('priorities')?.split(',') || [], [searchParams])
   const personalizedScore = parseFloat(searchParams.get('personalizedScore') || '0')
-  const factorBreakdown = searchParams.get('factorBreakdown')
+  const factorBreakdown = React.useMemo(() => searchParams.get('factorBreakdown')
     ? JSON.parse(searchParams.get('factorBreakdown')!)
-    : {}
+    : {}, [searchParams])
 
   const strongestFactors = Object.entries(factorBreakdown)
     .sort(([, a], [, b]) => (b as number) - (a as number))
@@ -91,121 +89,90 @@ function SummaryContent() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-primary via-secondary to-tertiary relative overflow-hidden">
-      <AmbientBackground />
-
-      <div className="container mx-auto px-4 py-12 relative z-10">
+    <main className="min-h-screen bg-bg-primary relative overflow-hidden">
+      <div className="container mx-auto px-4 py-12 relative z-10 animate-fade-in">
         {/* Navigation */}
-        <motion.div
-          className="mb-8 flex items-center justify-between"
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
+        <div
+          className="mb-8 flex items-center gap-4"
         >
-          <Button
+          <button
             onClick={() => router.back()}
-            variant="outline"
-            size="sm"
-            className="gap-2"
+            className="flex items-center gap-1.5 text-sm font-medium text-text-secondary hover:text-text-primary transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
             Back
-          </Button>
-          <Button
-            onClick={() => router.push('/app')}
-            variant="ghost"
-            size="sm"
-            className="gap-2"
-          >
-            <Home className="w-4 h-4" />
-            Home
-          </Button>
-        </motion.div>
+          </button>
+        </div>
 
-        <div className="max-w-3xl mx-auto space-y-8">
+        <div className="max-w-6xl mx-auto space-y-6">
           {/* Header */}
-          <motion.div
-            className="text-center mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <h1 className="text-4xl font-bold text-text-primary mb-3">
-              Your Personalized Analysis
+          <div className="mb-12 border-b border-[#01472e]/10 pb-8">
+            <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#01472e] mb-4 block">
+              Assessment Matrix
+            </span>
+            <h1 className="text-5xl sm:text-7xl md:text-8xl font-display uppercase leading-none text-[#01472e] mb-4">
+              Neighborhood Analysis
             </h1>
-            <p className="text-text-secondary text-lg">
-              Here&apos;s how this neighborhood aligns with your priorities
+            <p className="text-[#01472e]/60 text-sm font-sans font-medium">
+              Personalized insights and trade-offs parsed according to your selected priorities.
             </p>
-          </motion.div>
+          </div>
 
-          {/* Score Display */}
-          <ScoreBreakdown
-            personalizedScore={personalizedScore}
-            priorities={priorities}
-          />
-
-          {/* Strengths */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            <h2 className="text-2xl font-bold text-text-primary mb-6">
-              Neighborhood Strengths
-            </h2>
-            <div className="space-y-3">
-              {strongestFactors.map((factor) => (
-                <StrengthCard key={factor} factor={factor} />
-              ))}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            {/* Top Left: Score (spans 4 cols) */}
+            <div className="lg:col-span-4 flex flex-col">
+              <ScoreBreakdown
+                personalizedScore={personalizedScore}
+                priorities={priorities}
+              />
             </div>
-          </motion.div>
 
-          {/* Trade-offs */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
-            <h2 className="text-2xl font-bold text-text-primary mb-6">
-              Areas to Consider
-            </h2>
-            <div className="space-y-3">
-              {weakestFactors.map((factor) => (
-                <TradeoffCard key={factor} factor={factor} />
-              ))}
+            {/* Top Right: AI Summary (spans 8 cols) */}
+            <div className="lg:col-span-8 flex flex-col">
+              <AISummaryCard summary={summary} isLoading={isLoading} error={error} />
             </div>
-          </motion.div>
 
-          {/* AI Insight */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-          >
-            <AISummaryCard summary={summary} isLoading={isLoading} error={error} />
-          </motion.div>
+            {/* Bottom Left: Strengths (spans 6 cols) */}
+            <div className="lg:col-span-6 bg-[#fefae0] border border-[#01472e]/10 rounded-[2.5rem] p-8 shadow-sm">
+              <h2 className="text-xs font-sans font-bold uppercase tracking-[0.2em] text-[#01472e] mb-6">
+                Strengths
+              </h2>
+              <div className="space-y-3">
+                {strongestFactors.map((factor) => (
+                  <StrengthCard key={factor} factor={factor} />
+                ))}
+              </div>
+            </div>
+
+            {/* Bottom Right: Trade-offs (spans 6 cols) */}
+            <div className="lg:col-span-6 bg-[#fefae0] border border-[#01472e]/10 rounded-[2.5rem] p-8 shadow-sm">
+              <h2 className="text-xs font-sans font-bold uppercase tracking-[0.2em] text-[#01472e] mb-6">
+                Areas to Consider
+              </h2>
+              <div className="space-y-3">
+                {weakestFactors.map((factor) => (
+                  <TradeoffCard key={factor} factor={factor} />
+                ))}
+              </div>
+            </div>
+          </div>
 
           {/* CTA */}
-          <motion.div
-            className="flex gap-3 pt-8 border-t border-gray-200 dark:border-gray-800"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-          >
+          <div className="flex justify-end gap-3 pt-8 mt-4">
             <Button
               onClick={() => router.push('/app')}
               variant="outline"
-              className="flex-1"
+              size="sm"
             >
               Search Another
             </Button>
             <Button
               onClick={() => router.push('/app')}
-              className="flex-1"
+              size="sm"
             >
-              Explore More
+              Explore Map
             </Button>
-          </motion.div>
+          </div>
         </div>
       </div>
     </main>

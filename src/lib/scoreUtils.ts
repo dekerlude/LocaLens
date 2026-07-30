@@ -1,15 +1,15 @@
 export function getScoreColor(score: number): string {
-  if (score >= 80) return "text-green-600 dark:text-green-400";
-  if (score >= 60) return "text-amber-600 dark:text-amber-400";
-  if (score >= 40) return "text-orange-600 dark:text-orange-400";
-  return "text-red-600 dark:text-red-400";
+  if (score >= 80) return "text-[#01472e]";
+  if (score >= 60) return "text-[#a3b18a]";
+  if (score >= 40) return "text-[#854d0e]";
+  return "text-[#7f1d1d]";
 }
 
 export function getScoreBg(score: number): string {
-  if (score >= 80) return "bg-green-100 dark:bg-green-900/20";
-  if (score >= 60) return "bg-amber-100 dark:bg-amber-900/20";
-  if (score >= 40) return "bg-orange-100 dark:bg-orange-900/20";
-  return "bg-red-100 dark:bg-red-900/20";
+  if (score >= 80) return "bg-[#e9edc9]";
+  if (score >= 60) return "bg-[#ccd5ae]";
+  if (score >= 40) return "bg-[#fefae0] border border-[#a3b18a]/30";
+  return "bg-[#7f1d1d]/10";
 }
 
 export function getScoreLabel(score: number): string {
@@ -20,8 +20,23 @@ export function getScoreLabel(score: number): string {
 }
 
 export function getScoreColorHex(score: number): string {
-  if (score >= 80) return "#10b981";
-  if (score >= 60) return "#f59e0b";
-  if (score >= 40) return "#f97316";
-  return "#ef4444";
+  if (score >= 80) return "#01472e";
+  if (score >= 60) return "#a3b18a";
+  if (score >= 40) return "#854d0e";
+  return "#7f1d1d";
 }
+
+export function getScoreGradientColor(score: number): string {
+  if (score >= 80) return "from-[#01472e] to-[#01472e]/90";
+  if (score >= 60) return "from-[#a3b18a] to-[#a3b18a]/90";
+  if (score >= 40) return "from-[#854d0e] to-[#854d0e]/90";
+  return "from-[#7f1d1d] to-[#7f1d1d]/90";
+}
+
+export function getScoreGradientText(score: number): string {
+  if (score >= 80) return "text-[#01472e]";
+  if (score >= 60) return "text-[#a3b18a]";
+  if (score >= 40) return "text-[#854d0e]";
+  return "text-[#7f1d1d]";
+}
+

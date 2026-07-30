@@ -2,13 +2,13 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { motion } from "framer-motion";
 import { apiClient } from "@/lib/api";
 import { NeighborhoodResponse } from "@/types/api";
-import { Loader2, ChevronLeft, MapPin } from "lucide-react";
-import { AmbientBackground } from "@/components/common/AmbientBackground";
-import { GlowCard } from "@/components/common/GlowCard";
+import { Loader2, ChevronLeft, MapPin, ArrowRight } from "lucide-react";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
+import { containerVariants, itemVariants, fadeInUp } from "@/hooks/usePageAnimation";
 
 export default function NeighborhoodPage() {
   const router = useRouter();
@@ -51,11 +51,11 @@ export default function NeighborhoodPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-primary via-secondary to-tertiary flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-8 h-8 text-primary-hover animate-spin" />
-          <p className="text-text-secondary">
-            Loading neighborhood data...
+      <div className="min-h-screen bg-bg-primary flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <Loader2 className="w-8 h-8 text-[#01472e] animate-spin" />
+          <p className="text-[#01472e]/60 font-sans font-bold uppercase tracking-[0.2em] text-xs">
+            Drawing urban grids...
           </p>
         </div>
       </div>
@@ -64,9 +64,9 @@ export default function NeighborhoodPage() {
 
   if (error || !neighborhood) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-primary via-secondary to-tertiary flex items-center justify-center">
-        <div className="text-center max-w-md">
-          <p className="text-danger mb-4">{error}</p>
+      <div className="min-h-screen bg-bg-primary flex items-center justify-center">
+        <div className="text-center max-w-md px-6">
+          <p className="text-danger mb-6 font-sans font-medium">{error}</p>
           <Button onClick={() => router.back()} variant="outline">
             Go Back
           </Button>
@@ -80,157 +80,168 @@ export default function NeighborhoodPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-primary/5 via-white to-gray-50 dark:from-primary/10 dark:via-gray-950 dark:to-gray-900 relative overflow-hidden">
-      <AmbientBackground />
+    <div className="min-h-screen bg-bg-primary relative overflow-hidden pt-24 pb-20">
+      
+      {/* Structural lines overlay */}
+      <div className="absolute inset-0 pointer-events-none opacity-5 z-0">
+        <div className="w-full h-full max-w-7xl mx-auto border-x border-[#01472e]" />
+      </div>
+
       <motion.div
-        className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
+        className="max-w-7xl mx-auto px-6 sm:px-8 relative z-10"
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
       >
-        {/* Header */}
-        <div className="flex items-center gap-4 mb-8">
+        {/* Header Navigation */}
+        <motion.div variants={itemVariants} className="flex items-center gap-4 mb-12">
           <Button
             onClick={() => router.back()}
-            variant="outline"
+            variant="ghost"
             size="sm"
-            className="gap-2"
+            className="gap-2 -ml-3 text-[#01472e]/70 hover:text-[#01472e]"
           >
             <ChevronLeft className="w-4 h-4" />
-            Back
+            Back to Search
           </Button>
-        </div>
+        </motion.div>
 
-        {/* Neighborhood Info */}
-        <motion.div
-          className="mb-12"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-        >
-          <h1 className="text-5xl font-bold text-gray-900 dark:text-white mb-2">
+        {/* Title Area */}
+        <motion.div variants={itemVariants} className="mb-16 border-b border-[#01472e]/10 pb-12">
+          <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#01472e] mb-4 block">
+            Neighborhood Profile
+          </span>
+          <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-display uppercase tracking-tight leading-none text-[#01472e] mb-6">
             {neighborhood.name}
           </h1>
-          <div className="flex items-center gap-2 text-xl text-text-secondary mb-6">
-            <MapPin className="w-5 h-5" />
+          <div className="flex items-center gap-2 text-base sm:text-lg text-[#01472e]/70 font-sans">
+            <MapPin className="w-5 h-5 text-[#01472e]/50" />
             <span>
               {neighborhood.city}, {neighborhood.state}
             </span>
           </div>
+        </motion.div>
 
-          {/* Key Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
-            <GlowCard glowColor="primary" glowIntensity="soft" className="p-6">
-              <p className="text-xs font-medium text-text-secondary uppercase tracking-wide mb-2">
-                Overall Score
-              </p>
-              <p className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-                {neighborhood.overall_score}
-              </p>
-              <p className="text-xs text-text-tertiary mt-1">/100</p>
-            </GlowCard>
+        {/* Typographic Asymmetric Info Columns */}
+        <motion.div
+          variants={itemVariants}
+          className="grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-12 border-b border-[#01472e]/10 pb-16 mb-20"
+        >
+          <div className="md:border-r border-[#01472e]/10 pr-6">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#01472e]/50 block mb-2">
+              Overall Score
+            </span>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-6xl font-display text-[#01472e]">{neighborhood.overall_score}</span>
+              <span className="text-sm font-bold text-[#01472e]/40">/100</span>
+            </div>
+            <p className="text-xs text-[#01472e]/60 font-sans mt-3 leading-relaxed font-medium">
+              Deterministic score calculated across 10 distinct urban categories.
+            </p>
+          </div>
 
-            <GlowCard glowColor="info" glowIntensity="soft" className="p-6">
-              <p className="text-xs font-medium text-text-secondary uppercase tracking-wide mb-2">
-                Population
-              </p>
-              <p className="text-3xl font-bold text-text-primary">
-                {(neighborhood.population / 1000000).toFixed(1)}M
-              </p>
-            </GlowCard>
+          <div className="md:border-r border-[#01472e]/10 pr-6">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#01472e]/50 block mb-2">
+              Total Population
+            </span>
+            <span className="text-6xl font-display text-[#01472e]">
+              {(neighborhood.population / 1000000).toFixed(1)}
+              <span className="text-2xl text-[#01472e]/50 ml-1">M</span>
+            </span>
+            <p className="text-xs text-[#01472e]/60 font-sans mt-3 leading-relaxed font-medium">
+              Estimated census tract count for the current municipal block.
+            </p>
+          </div>
 
-            <GlowCard glowColor="success" glowIntensity="soft" className="p-6">
-              <p className="text-xs font-medium text-text-secondary uppercase tracking-wide mb-2">
-                Area
-              </p>
-              <p className="text-3xl font-bold text-text-primary">
-                {neighborhood.area_sqmi.toFixed(2)} <span className="text-lg">sq mi</span>
-              </p>
-            </GlowCard>
+          <div className="md:border-r border-[#01472e]/10 pr-6">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#01472e]/50 block mb-2">
+              Boundary Area
+            </span>
+            <span className="text-6xl font-display text-[#01472e]">
+              {neighborhood.area_sqmi.toFixed(1)}
+              <span className="text-2xl text-[#01472e]/50 ml-1">sqm</span>
+            </span>
+            <p className="text-xs text-[#01472e]/60 font-sans mt-3 leading-relaxed font-medium">
+              Calculated square mileage within formal zone lines.
+            </p>
+          </div>
 
-            <GlowCard glowColor="warning" glowIntensity="soft" className="p-6">
-              <p className="text-xs font-medium text-text-secondary uppercase tracking-wide mb-2">
-                Categories
-              </p>
-              <p className="text-3xl font-bold text-text-primary">
-                {neighborhood.metrics.length}
-              </p>
-            </GlowCard>
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#01472e]/50 block mb-2">
+              Indicators
+            </span>
+            <span className="text-6xl font-display text-[#01472e]">
+              {neighborhood.metrics.length}
+            </span>
+            <p className="text-xs text-[#01472e]/60 font-sans mt-3 leading-relaxed font-medium">
+              Data dimensions surveyed under this assessment.
+            </p>
           </div>
         </motion.div>
 
-        {/* Metrics Breakdown */}
-        <motion.div
-          className="mb-12"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
-          <h2 className="text-3xl font-bold text-text-primary mb-8">
-            Category Scores
-          </h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {neighborhood.metrics.map((metric, index) => {
-              let glowColor: "primary" | "success" | "warning" | "danger" | "info" = "primary";
-              if (metric.score >= 80) glowColor = "success";
-              else if (metric.score >= 60) glowColor = "warning";
-              else if (metric.score < 40) glowColor = "danger";
+        {/* Metrics Section */}
+        <section className="mb-24">
+          <div className="border-t border-[#01472e]/10 pt-12 mb-12">
+            <h2 className="text-2xl sm:text-3xl font-display uppercase tracking-wider text-[#01472e]">
+              Urban Indicators
+            </h2>
+          </div>
 
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {neighborhood.metrics.map((metric) => {
               return (
-                <motion.div
+                <Card
                   key={metric.name}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.3 + index * 0.1 }}
+                  className="p-8 flex flex-col justify-between border-[#01472e]/10 hover:border-[#01472e]/30 bg-[#fefae0] rounded-[2.5rem] shadow-sm hover:shadow-lg transition-all duration-500 ease-premium"
                 >
-                  <GlowCard glowColor={glowColor} glowIntensity="soft" className="p-6 h-full flex flex-col">
-                    <div className="flex items-start justify-between mb-4">
-                      <h3 className="text-base font-semibold text-text-primary flex-1">
+                  <div>
+                    <div className="flex items-center justify-between mb-6">
+                      <h3 className="text-sm font-bold uppercase tracking-[0.15em] text-[#01472e] font-sans">
                         {metric.name}
                       </h3>
-                      <span className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent ml-2">
+                      <span className="text-3xl font-display text-[#01472e]">
                         {metric.score}
                       </span>
                     </div>
 
-                    {/* Score Bar */}
-                    <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-2.5 mb-4">
-                      <motion.div
-                        className="bg-gradient-primary rounded-full h-2.5"
-                        initial={{ width: 0 }}
-                        animate={{ width: `${metric.score}%` }}
-                        transition={{ duration: 0.8, delay: 0.5 + index * 0.1 }}
+                    {/* Architectural custom thin progress line */}
+                    <div className="w-full bg-[#01472e]/10 rounded-full h-1 mb-6 overflow-hidden">
+                      <div
+                        className="bg-[#01472e] h-full rounded-full transition-all duration-1000 ease-premium"
+                        style={{ width: `${metric.score}%` }}
                       />
                     </div>
+                  </div>
 
-                    <p className="text-sm text-text-secondary flex-1">
-                      {metric.description}
-                    </p>
-                  </GlowCard>
-                </motion.div>
+                  <p className="text-xs sm:text-sm text-[#01472e]/70 leading-relaxed font-sans font-medium">
+                    {metric.description}
+                  </p>
+                </Card>
               );
             })}
           </div>
-        </motion.div>
+        </section>
 
-        {/* CTA */}
+        {/* CTA Personalization block */}
         <motion.div
-          className="text-center py-12"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.4 }}
+          className="bg-[#e9edc9] rounded-[5rem] p-12 sm:p-20 text-center border border-[#01472e]/10 shadow-lg"
+          variants={fadeInUp}
         >
-          <p className="text-text-secondary mb-6">
-            Get a personalized score based on your priorities
+          <h2 className="text-3xl sm:text-5xl font-display uppercase text-[#01472e] mb-6">
+            Weight by your priorities
+          </h2>
+          <p className="text-base text-[#01472e]/80 max-w-md mx-auto mb-10 font-sans">
+            Adjust factor weights dynamically to calculate a personalized compatibility score.
           </p>
           <Button
             onClick={handlePersonalize}
             size="lg"
-            className="gap-2"
+            className="shadow-md bg-[#01472e] text-[#fefae0] hover:bg-[#01472e]/90"
           >
-            Personalize My Score
+            Personalize My Score <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
         </motion.div>
+
       </motion.div>
     </div>
   );

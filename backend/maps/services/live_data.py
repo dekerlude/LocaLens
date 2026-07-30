@@ -342,3 +342,24 @@ def search_live(query: str) -> List[Dict[str, Any]]:
     logger.info(f"Cached live search for '{query}' ({len(results)} results)")
 
     return results
+
+
+def get_live_scores_for_coords(lat: float, lon: float) -> Tuple[int, List[Dict[str, Any]]]:
+    """
+    Fetch nearby amenities and compute live category scores for coordinates.
+    """
+    try:
+        places = fetch_nearby_places(lat, lon, radius_km=2.0)
+        return estimate_metrics_from_places(places)
+    except Exception as e:
+        logger.warning(f"Failed to fetch live scores for coords ({lat}, {lon}): {e}")
+        # Default scores if live API fails
+        default_metrics = [
+            {"name": "Safety", "score": 75, "description": "Safety & Crime"},
+            {"name": "Healthcare", "score": 75, "description": "Healthcare Access"},
+            {"name": "Education", "score": 75, "description": "Education Quality"},
+            {"name": "Connectivity", "score": 75, "description": "Connectivity"},
+            {"name": "Environment", "score": 75, "description": "Environment"},
+            {"name": "Infrastructure", "score": 75, "description": "Infrastructure"},
+        ]
+        return 75, default_metrics

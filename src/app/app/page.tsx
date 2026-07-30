@@ -6,28 +6,7 @@ import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { apiClient } from "@/lib/api";
 import { SearchResponse, NeighborhoodBasic } from "@/types/api";
-import { Search, MapPin, ChevronRight, Loader2 } from "lucide-react";
-import { AmbientBackground } from "@/components/common/AmbientBackground";
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.15,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, ease: "easeOut" },
-  },
-};
+import { Search, MapPin, ChevronRight, Loader2, Compass } from "lucide-react";
 
 export default function AppHome() {
   const router = useRouter();
@@ -72,151 +51,145 @@ export default function AppHome() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-primary/5 via-white to-gray-50 dark:from-primary/10 dark:via-gray-950 dark:to-gray-900 relative overflow-hidden">
-      <AmbientBackground />
+    <div className="min-h-screen bg-bg-primary relative overflow-hidden pt-24 pb-20">
+      {/* Decorative Cartographic Background */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 opacity-20">
+        <svg className="absolute top-[20%] right-[-10%] w-[700px] h-[700px] text-[#01472e]/5" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" strokeWidth="0.2" />
+          <circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" strokeWidth="0.1" strokeDasharray="1 1" />
+          <circle cx="50" cy="50" r="20" fill="none" stroke="currentColor" strokeWidth="0.1" />
+          <line x1="50" y1="0" x2="50" y2="100" stroke="currentColor" strokeWidth="0.1" />
+          <line x1="0" y1="50" x2="100" y2="50" stroke="currentColor" strokeWidth="0.1" />
+        </svg>
+      </div>
 
-      <motion.div
-        className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
+      <div className="relative z-10 max-w-5xl mx-auto px-6 sm:px-8">
+        
         {/* Header */}
-        <motion.div className="mb-12 text-center" variants={itemVariants}>
-          <h1 className="text-3xl sm:text-4xl font-bold text-text-primary mb-4">
-            Find Your Neighborhood
+        <div className="mb-16 text-center max-w-4xl mx-auto">
+          <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#01472e] mb-4 block">
+            Spatial Discovery
+          </span>
+          <h1 className="text-5xl sm:text-7xl md:text-8xl font-display uppercase tracking-tight leading-none text-[#01472e] mb-6">
+            Search your<br />neighborhood
           </h1>
-          <p className="text-text-secondary text-lg">
-            Search and discover neighborhoods that match your lifestyle
+          <p className="text-[#01472e]/80 text-base sm:text-lg max-w-xl mx-auto font-sans leading-relaxed">
+            Input any neighborhood or municipality to retrieve architectural metrics, safety indexes, and customized life scores.
           </p>
-        </motion.div>
+        </div>
 
-        {/* Search Bar */}
-        <motion.div
-          className="relative max-w-2xl mx-auto mb-12"
-          variants={itemVariants}
-        >
-          <div className="relative group">
-            <div className="absolute -inset-0.5 bg-gradient-primary opacity-0 group-focus-within:opacity-100 rounded-xl blur transition duration-300 -z-10" />
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/90 to-secondary/80 rounded-xl -z-10" />
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-text-secondary pointer-events-none" />
+        {/* Search Bar Section */}
+        <div className="relative max-w-2xl mx-auto mb-20">
+          <div className="relative group shadow-md hover:shadow-lg transition-all duration-500 rounded-full bg-secondary border border-[#01472e]/10 focus-within:border-[#01472e] focus-within:ring-2 focus-within:ring-[#01472e]/10">
+            <Search className="absolute left-6 top-1/2 -translate-y-1/2 w-6 h-6 text-[#01472e]/50 pointer-events-none" />
             <input
               type="text"
-              placeholder="Search neighborhoods, cities, or addresses..."
+              placeholder="Search neighborhoods, cities..."
               value={query}
               onChange={(e) => handleSearch(e.target.value)}
               onFocus={() => query && setShowSuggestions(true)}
-              className="w-full pl-12 pr-4 py-3.5 rounded-xl border border-transparent bg-transparent text-text-primary placeholder-text-tertiary focus:outline-none transition-all duration-300"
+              className="w-full pl-16 pr-16 py-5 rounded-full bg-transparent text-lg sm:text-xl text-[#01472e] placeholder:text-[#01472e]/40 focus:outline-none transition-all duration-400 font-sans"
             />
             {isLoading && (
-              <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary animate-spin" />
+              <Loader2 className="absolute right-6 top-1/2 -translate-y-1/2 w-6 h-6 text-[#01472e] animate-spin" />
             )}
           </div>
 
-          {/* Search Results Dropdown */}
+          {/* Search Suggestions Dropdown */}
           {showSuggestions && (
             <motion.div
-              className="absolute top-full left-0 right-0 mt-3 bg-primary/95 border border-border/30 rounded-xl shadow-2xl z-50 max-h-96 overflow-y-auto"
-              initial={{ opacity: 0, y: -10 }}
+              className="absolute top-full left-0 right-0 mt-4 bg-bg-primary border border-[#01472e]/15 rounded-[2.5rem] shadow-xl z-50 max-h-[380px] overflow-hidden overflow-y-auto"
+              initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
+              exit={{ opacity: 0, y: 15 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             >
               {error && (
-                <div className="p-4 text-danger">
+                <div className="p-6 text-danger text-sm font-sans font-medium">
                   {error}
                 </div>
               )}
               {isLoading && (
-                <div className="p-4 text-center text-text-secondary">
-                  Searching...
+                <div className="p-8 text-center text-[#01472e]/60 text-sm font-sans flex items-center justify-center gap-3">
+                  <Loader2 className="w-4 h-4 animate-spin text-[#01472e]" /> Mapping spatial data...
                 </div>
               )}
               {!isLoading && searchResults.length === 0 && query && (
-                <div className="p-4 text-center text-text-secondary">
-                  No neighborhoods found for &quot;{query}&quot;
+                <div className="p-8 text-center text-[#01472e]/60 text-sm font-sans font-medium">
+                  No spatial blueprints found for &quot;{query}&quot;
                 </div>
               )}
               {searchResults.map((neighborhood) => (
-                <motion.button
+                <button
                   key={neighborhood.id}
                   onClick={() => handleSelect(neighborhood.id)}
-                  className="w-full text-left px-4 py-3 hover:bg-primary-hover/20 border-b border-border/20 last:border-b-0 transition-colors"
-                  whileHover={{ paddingLeft: 20 }}
-                  whileTap={{ scale: 0.98 }}
+                  className="w-full text-left px-8 py-5 hover:bg-secondary border-b border-[#01472e]/5 last:border-b-0 transition-colors flex items-center justify-between group"
                 >
-                  <div className="font-semibold text-text-primary">
-                    {neighborhood.name}
+                  <div>
+                    <div className="font-bold text-[#01472e] text-base font-sans">
+                      {neighborhood.name}
+                    </div>
+                    <div className="text-xs text-[#01472e]/60 mt-1 font-sans font-medium">
+                      {neighborhood.city}, {neighborhood.state}
+                    </div>
                   </div>
-                  <div className="text-sm text-text-secondary">
-                    {neighborhood.city}, {neighborhood.state}
-                  </div>
-                </motion.button>
+                  <ChevronRight className="w-5 h-5 text-[#01472e] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                </button>
               ))}
             </motion.div>
           )}
-        </motion.div>
+        </div>
 
-        {/* Results Section */}
+        {/* Results Grid when suggestions closed */}
         {searchResults.length > 0 && !showSuggestions && (
-          <motion.div className="space-y-6" variants={containerVariants}>
-            <h2 className="text-2xl font-bold text-text-primary mb-6">
-              Search Results for &quot;{query}&quot;
-            </h2>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {searchResults.map((neighborhood, index) => (
-                <motion.div
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            className="space-y-8"
+          >
+            <div className="border-b border-[#01472e]/10 pb-4 mb-8">
+              <h2 className="text-xl font-display uppercase tracking-wider text-[#01472e]">
+                Search Blueprints
+              </h2>
+            </div>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {searchResults.map((neighborhood) => (
+                <button
                   key={neighborhood.id}
-                  variants={itemVariants}
-                  whileHover={{ y: -8 }}
-                  custom={index}
+                  onClick={() => handleSelect(neighborhood.id)}
+                  className="w-full text-left outline-none block group"
                 >
-                  <button
-                    onClick={() => handleSelect(neighborhood.id)}
-                    className="w-full relative group h-full"
-                  >
-                    <div className="absolute -inset-0.5 bg-gradient-primary opacity-0 group-hover:opacity-100 rounded-lg blur transition duration-300 -z-10" />
-                    <Card className="cursor-pointer p-6 h-full bg-primary border border-border/50 hover:border-border transition-all">
-                      <div className="flex items-start justify-between mb-4">
-                        <div className="text-left">
-                          <h3 className="text-lg font-semibold text-text-primary">
-                            {neighborhood.name}
-                          </h3>
-                          <p className="text-sm text-text-secondary flex items-center gap-1 mt-1">
-                            <MapPin className="w-4 h-4" />
-                            {neighborhood.city}, {neighborhood.state}
-                          </p>
+                  <Card className="h-full p-8 flex flex-col justify-between border-[#01472e]/10 hover:border-[#01472e]/30 bg-[#fefae0] rounded-[2.5rem] shadow-sm hover:shadow-lg transition-all duration-500 ease-premium">
+                    <div>
+                      <div className="flex items-center justify-between mb-6">
+                        <div className="w-10 h-10 rounded-full bg-[#01472e]/5 flex items-center justify-center text-[#01472e]">
+                          <Compass className="w-4 h-4" />
                         </div>
-                        <motion.div
-                          initial={{ x: 0 }}
-                          whileHover={{ x: 4 }}
-                          transition={{ type: "spring", stiffness: 300 }}
-                        >
-                          <ChevronRight className="w-5 h-5 text-text-secondary" />
-                        </motion.div>
+                        <div className="p-2 rounded-full bg-secondary group-hover:bg-[#01472e]/5 transition-colors">
+                          <ChevronRight className="w-4 h-4 text-[#01472e]" />
+                        </div>
                       </div>
-                      <div className="pt-4 border-t border-white/10 dark:border-white/5">
-                        <p className="text-xs text-text-tertiary">
-                          {neighborhood.latitude.toFixed(4)}°N, {neighborhood.longitude.toFixed(4)}°W
-                        </p>
-                      </div>
-                    </Card>
-                  </button>
-                </motion.div>
+                      <h3 className="text-lg font-bold text-[#01472e] leading-snug font-sans group-hover:text-[#a3b18a] transition-colors">
+                        {neighborhood.name}
+                      </h3>
+                      <p className="text-xs text-[#01472e]/60 flex items-center gap-1 mt-2 font-sans font-medium">
+                        <MapPin className="w-3.5 h-3.5" />
+                        {neighborhood.city}, {neighborhood.state}
+                      </p>
+                    </div>
+                    <div className="pt-6 mt-6 border-t border-[#01472e]/5">
+                      <p className="text-[10px] text-[#01472e]/45 font-mono">
+                        LAT {neighborhood.latitude.toFixed(4)}N / LON {neighborhood.longitude.toFixed(4)}W
+                      </p>
+                    </div>
+                  </Card>
+                </button>
               ))}
             </div>
           </motion.div>
         )}
-
-        {/* No results state */}
-        {!isLoading && !error && searchResults.length === 0 && !showSuggestions && query === "" && (
-          <motion.div
-            className="text-center text-gray-600 dark:text-gray-400"
-            variants={itemVariants}
-          >
-            <p>Start typing above to search for neighborhoods</p>
-          </motion.div>
-        )}
-      </motion.div>
+      </div>
     </div>
   );
 }

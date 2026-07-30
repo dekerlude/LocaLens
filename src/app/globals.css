@@ -17,7 +17,12 @@ body {
   font-family: var(--font-family-sans);
   font-size: var(--font-size-base);
   color: var(--color-gray-900);
-  background-color: var(--color-white);
+  background-color: var(--color-bg-primary);
+  /* Premium Subtle Grid Background */
+  background-image: linear-gradient(var(--color-border-light) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-border-light) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-position: center top;
 }
 
 a {

@@ -1,6 +1,5 @@
 'use client'
 
-import { motion } from 'framer-motion'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 
@@ -21,75 +20,45 @@ export default function ScoreBreakdown({
     return 'Poor'
   }
 
-  const getScoreVariant = (score: number): 'default' | 'success' | 'warning' | 'danger' => {
-    if (score >= 80) return 'success'
-    if (score >= 60) return 'warning'
-    if (score >= 40) return 'default'
-    return 'danger'
-  }
-
   return (
-    <div className="space-y-8">
+    <div className="h-full flex flex-col gap-6 animate-fade-in">
       {/* Score Display */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-      >
-        <Card className="p-8 bg-gradient-to-br from-white via-white to-gray-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-950 border-0 shadow-xl">
-          <div className="text-center">
-            <p className="text-sm font-medium text-text-secondary uppercase tracking-wide mb-4">
-              Your Personalized Score
-            </p>
-            <motion.div
-              className="text-7xl font-bold bg-gradient-primary bg-clip-text text-transparent mb-2"
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-            >
-              {personalizedScore.toFixed(0)}
-            </motion.div>
-            <div className="flex items-center justify-center gap-3 mt-4">
-              <p className="text-text-tertiary">/100</p>
-              <Badge variant={getScoreVariant(personalizedScore)}>
-                {getScoreLabel(personalizedScore)}
-              </Badge>
-            </div>
-            <p className="text-text-secondary text-sm mt-6">
-              Based on your top 5 priorities
-            </p>
+      <div className="flex-1">
+        <Card className="h-full p-10 bg-forest text-cream border-none flex flex-col items-center justify-center text-center shadow-lg relative overflow-hidden rounded-[2.5rem]">
+          {/* Subtle decoration */}
+          <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" />
+          
+          <p className="text-[10px] font-sans font-bold uppercase tracking-[0.25em] text-cream/70 mb-6 relative z-10">
+            Personalized Score
+          </p>
+          <div className="text-8xl font-display leading-none mb-4 relative z-10">
+            {personalizedScore.toFixed(0)}
+          </div>
+          <div className="flex flex-col items-center gap-3 mt-2 relative z-10">
+            <Badge variant="secondary" className="bg-cream text-forest border-none px-4 py-1.5 text-xs shadow-none">
+              {getScoreLabel(personalizedScore)} Match
+            </Badge>
           </div>
         </Card>
-      </motion.div>
+      </div>
 
-      {/* Your Priorities */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.1 }}
-      >
-        <h3 className="text-xl font-bold text-text-primary mb-4">Ranked by You</h3>
+      {/* Your Priorities List */}
+      <div className="bg-bg-primary border border-border rounded-[2.5rem] p-8 shadow-sm">
+        <h3 className="text-xs font-sans font-bold uppercase tracking-[0.2em] text-[#01472e] mb-6">Your Ranking</h3>
         <div className="space-y-3">
           {priorities.map((priority, index) => (
-            <motion.div
+            <div
               key={priority}
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.4, delay: 0.2 + index * 0.05 }}
-              className="flex items-center gap-4 p-4 bg-secondary rounded-lg border border-border hover:border-primary/30 transition-colors"
+              className="flex items-center gap-4 p-3 bg-secondary/40 rounded-2xl border border-transparent hover:border-[#01472e]/10 transition-colors"
             >
-              <motion.div
-                className="flex-shrink-0 w-9 h-9 flex items-center justify-center bg-gradient-primary text-text-primary rounded-full font-bold text-sm"
-                animate={{ scale: [1, 1.05, 1] }}
-                transition={{ duration: 2, delay: index * 0.1, repeat: Infinity }}
-              >
-                {index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : index + 1}
-              </motion.div>
-              <span className="font-medium text-text-primary flex-1">{priority}</span>
-            </motion.div>
+              <div className="w-6 h-6 rounded-full bg-[#01472e]/10 flex items-center justify-center text-[10px] font-bold text-[#01472e]">
+                {index + 1}
+              </div>
+              <span className="font-sans font-bold text-xs uppercase tracking-wider text-[#01472e] flex-1">{priority}</span>
+            </div>
           ))}
         </div>
-      </motion.div>
+      </div>
     </div>
   )
 }

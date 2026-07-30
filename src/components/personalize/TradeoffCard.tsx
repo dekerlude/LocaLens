@@ -1,8 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
 import { AlertCircle } from 'lucide-react'
-import { Card } from '@/components/ui/card'
 
 interface TradeoffCardProps {
   factor: string
@@ -10,27 +8,13 @@ interface TradeoffCardProps {
 
 export default function TradeoffCard({ factor }: TradeoffCardProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, x: -20 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.4 }}
-      whileHover={{ x: 4 }}
-    >
-      <Card className="p-4 bg-secondary border border-warning/30 hover:border-warning/60 hover:shadow-md transition-all">
-        <div className="flex items-start gap-3">
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: 'spring', stiffness: 300, delay: 0.1 }}
-          >
-            <AlertCircle className="w-5 h-5 text-warning flex-shrink-0 mt-0.5" />
-          </motion.div>
-          <div>
-            <p className="font-semibold text-warning text-sm">Trade-off</p>
-            <p className="text-text-primary font-medium mt-0.5">{factor}</p>
-          </div>
-        </div>
-      </Card>
-    </motion.div>
+    <div className="flex items-center gap-4 p-4 bg-[#7f1d1d]/5 rounded-2xl border border-[#7f1d1d]/10 hover:border-[#7f1d1d]/20 transition-all duration-300">
+      <div className="w-8 h-8 rounded-full bg-[#7f1d1d]/10 flex items-center justify-center flex-shrink-0 text-[#7f1d1d]">
+        <AlertCircle className="w-4 h-4" />
+      </div>
+      <div>
+        <p className="font-sans font-bold text-xs uppercase tracking-wider text-[#7f1d1d]">{factor}</p>
+      </div>
+    </div>
   )
 }

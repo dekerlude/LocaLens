@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { SCORE_CATEGORIES } from "@/constants/profiles";
-import { getScoreLabel } from "@/lib/scoreUtils";
+import { getScoreLabel, getScoreGradientColor as getScoreColor, getScoreGradientText } from "@/lib/scoreUtils";
 import { TrendingUp } from "lucide-react";
 import { cardHover } from "@/hooks/usePageAnimation";
 
@@ -41,19 +41,7 @@ const itemVariants = {
   },
 };
 
-function getScoreColor(score: number): string {
-  if (score >= 80) return "from-emerald-500 to-green-600";
-  if (score >= 60) return "from-amber-500 to-orange-600";
-  if (score >= 40) return "from-orange-500 to-red-600";
-  return "from-red-500 to-rose-600";
-}
 
-function getScoreGradientText(score: number): string {
-  if (score >= 80) return "text-emerald-600 dark:text-emerald-400";
-  if (score >= 60) return "text-amber-600 dark:text-amber-400";
-  if (score >= 40) return "text-orange-600 dark:text-orange-400";
-  return "text-red-600 dark:text-red-400";
-}
 
 function ScoreCategoryBreakdownComponent({
   scores,

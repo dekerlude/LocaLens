@@ -1,10 +1,8 @@
-﻿"""SQLAlchemy database models for LocalLens."""
+"""SQLAlchemy database models for LocalLens."""
 
 from datetime import datetime
 from sqlalchemy import Column, Integer, String, Float, DateTime, JSON, Boolean
-from sqlalchemy.ext.declarative import declarative_base
-
-Base = declarative_base()
+from backend.database.connection import Base
 
 
 class Neighborhood(Base):

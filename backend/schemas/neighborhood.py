@@ -1,5 +1,5 @@
 from pydantic import BaseModel, field_validator
-from typing import Optional, List
+from typing import Optional, List, Union
 from datetime import datetime
 
 class NeighborhoodBase(BaseModel):
@@ -47,7 +47,7 @@ class NeighborhoodWithScores(NeighborhoodResponse):
     scores: list[ScoreResponse] = []
 
 class PersonalizationRequest(BaseModel):
-    neighborhood_id: int
+    neighborhood_id: Union[int, str]
     priorities: List[str]
 
     @field_validator('priorities')
@@ -81,7 +81,7 @@ class PersonalizedScoreResponse(BaseModel):
     weakestFactors: List[str]
 
 class AISummaryRequest(BaseModel):
-    neighborhood_id: int
+    neighborhood_id: Union[int, str]
     priorities: List[str]
     personalizedScore: float
     factorBreakdown: dict

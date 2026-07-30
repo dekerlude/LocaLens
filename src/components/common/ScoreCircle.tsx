@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { getScoreColorHex, getScoreLabel } from "@/lib/scoreUtils";
 
@@ -39,13 +38,16 @@ export function ScoreCircle({
     }
 
     let startTime: number;
-    const animateDuration = 1200;
+    const animateDuration = 1000; // slightly faster for a more purposeful feel
 
     const animate = (currentTime: number) => {
       if (!startTime) startTime = currentTime;
       const elapsed = currentTime - startTime;
       const progress = Math.min(elapsed / animateDuration, 1);
-      const currentNumber = Math.floor(progress * score);
+      
+      // Easing function: easeOutQuart
+      const easeProgress = 1 - Math.pow(1 - progress, 4);
+      const currentNumber = Math.floor(easeProgress * score);
 
       setDisplayScore(currentNumber);
 
@@ -58,85 +60,57 @@ export function ScoreCircle({
   }, [score, animated, prefersReducedMotion]);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.6, delay: 0.3 }}
-      className="flex items-center justify-center"
-    >
-      {!prefersReducedMotion && (
-        <motion.div
-          className="absolute w-full h-full rounded-full"
-          style={{
-            background: `radial-gradient(circle, ${color}20 0%, transparent 70%)`,
-            filter: "blur(20px)",
-          }}
-          animate={{
-            opacity: [0.5, 0.8, 0.5],
-          }}
-          transition={{
-            duration: 3,
-            repeat: Infinity,
-          }}
-        />
-      )}
-
+    <div className="flex items-center justify-center animate-fade-in relative">
       <div style={{ width: diameter, height: diameter }} className="relative">
         <svg
           width={diameter}
           height={diameter}
           className="absolute inset-0"
-          style={{ filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.05))" }}
         >
+          {/* Background circle track */}
           <circle
             cx={radius}
             cy={radius}
             r={radius - 8}
             fill="none"
-            stroke="currentColor"
-            strokeWidth="8"
-            className="text-gray-200 dark:text-gray-700"
+            stroke="rgba(1, 71, 46, 0.08)"
+            strokeWidth="2"
           />
 
-          <motion.circle
+          {/* Foreground colored circle progress */}
+          <circle
             cx={radius}
             cy={radius}
             r={radius - 8}
             fill="none"
             stroke={color}
-            strokeWidth="8"
+            strokeWidth="4"
             strokeDasharray={circumference}
-            initial={{ strokeDashoffset: circumference }}
-            animate={
-              animated && !prefersReducedMotion
-                ? { strokeDashoffset }
-                : { strokeDashoffset }
-            }
-            transition={{
-              duration: prefersReducedMotion ? 0 : 1.2,
-              ease: "easeOut",
-            }}
+            strokeDashoffset={animated && !prefersReducedMotion ? strokeDashoffset : strokeDashoffset}
             strokeLinecap="round"
-            style={{ transformOrigin: `${radius}px ${radius}px` }}
+            style={{ 
+              transformOrigin: `${radius}px ${radius}px`,
+              transform: "rotate(-90deg)",
+              transition: animated && !prefersReducedMotion ? "stroke-dashoffset 1.2s cubic-bezier(0.16, 1, 0.3, 1)" : "none" 
+            }}
           />
         </svg>
 
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <div
-            className="text-5xl font-bold transition-colors duration-300"
-            style={{ color }}
+            className="text-7xl font-display text-[#01472e] leading-none"
           >
             {displayScore}
           </div>
-          <div className="text-sm text-gray-600 dark:text-gray-400">/100</div>
+          <div className="text-xs font-bold font-sans uppercase tracking-[0.2em] text-[#01472e]/60 mt-1">/100</div>
           <div
-            className="text-sm font-medium mt-1 transition-colors duration-300"
+            className="text-xs font-bold font-sans uppercase tracking-[0.2em] mt-3"
             style={{ color }}
           >
             {label}
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

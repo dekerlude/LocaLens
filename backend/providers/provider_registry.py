@@ -149,6 +149,10 @@ class ProviderRegistry:
             ValueError: If location not found in any provider
         """
         try:
+            # Handle legacy numeric IDs by defaulting to OpenStreetMap
+            if location_id.isdigit():
+                location_id = f"osm_{location_id}"
+
             # Extract provider name from location_id
             parts = location_id.split("_", 1)
             if len(parts) != 2:
@@ -156,9 +160,16 @@ class ProviderRegistry:
 
             provider_prefix, provider_id = parts
 
+            # Map prefix to provider names
+            prefix_map = {
+                "osm": "openstreetmap",
+                "goog": "google_geocoding"
+            }
+            target_provider = prefix_map.get(provider_prefix, provider_prefix)
+
             # Find matching provider
             for provider in self.providers:
-                if provider.name.startswith(provider_prefix):
+                if provider.name == target_provider:
                     try:
                         logger.debug(
                             f"Fetching details from {provider.name} "

@@ -123,16 +123,19 @@ function PersonalizeContent() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-primary via-secondary to-tertiary relative overflow-hidden">
-      <div className="container mx-auto px-4 py-12">
-        <div className="max-w-2xl mx-auto relative z-10">
+    <main className="min-h-screen bg-bg-primary relative overflow-hidden">
+      <div className="container mx-auto px-4 py-12 animate-fade-in">
+        <div className="max-w-3xl mx-auto relative z-10">
           {/* Header */}
-          <div className="mb-12 text-center">
-            <h1 className="text-4xl font-bold text-text-primary mb-3">
-              What Matters to You?
+          <div className="mb-16 text-center">
+            <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#01472e] mb-4 block">
+              Preferences Blueprint
+            </span>
+            <h1 className="text-5xl sm:text-7xl md:text-8xl font-display uppercase leading-tight text-[#01472e] mb-6">
+              What matters<br />to you?
             </h1>
-            <p className="text-lg text-text-secondary max-w-xl mx-auto">
-              Tell us your top 5 priorities, and we&apos;ll personalize the neighborhood score based on what matters most to your lifestyle.
+            <p className="text-base text-[#01472e]/80 max-w-xl mx-auto font-sans leading-relaxed">
+              Select your top 5 priorities to calculate a custom neighborhood compatibility score aligned with your lifestyle.
             </p>
           </div>
 
@@ -208,7 +211,7 @@ function PersonalizeContent() {
                 error={error}
               />
 
-              <div className="flex gap-3 pt-6 border-t border-gray-200 dark:border-gray-800">
+              <div className="flex gap-3 pt-6 border-t border-border-light">
                 <Button onClick={handleReset} variant="outline" className="flex-1">
                   Adjust Priorities
                 </Button>

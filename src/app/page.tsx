@@ -4,431 +4,282 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { AnimatedNumber } from "@/components/ui/animated-number";
-import { ArrowRight, MapPin, Zap, Shield } from "lucide-react";
-import { hoverLift } from "@/hooks/usePageAnimation";
+import { ArrowRight, MapPin, Compass, ShieldCheck, Sparkles, Map, HeartPulse, GraduationCap } from "lucide-react";
+import { fadeInUp, containerVariants, itemVariants } from "@/hooks/usePageAnimation";
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.2,
-    },
-  },
-};
+// Floating Topographic SVG Component
+function TopographyOverlay() {
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 opacity-40">
+      <svg className="absolute -top-12 -right-12 w-[500px] h-[500px] text-[#01472e]/5" viewBox="0 0 400 400" fill="none" stroke="currentColor">
+        <path d="M50,300 Q120,250 200,280 T350,220" strokeWidth="1" />
+        <path d="M30,280 Q110,220 190,260 T370,190" strokeWidth="1" />
+        <path d="M70,320 Q140,270 220,300 T330,245" strokeWidth="1" />
+        <path d="M10,260 Q90,190 170,240 T390,160" strokeWidth="1" strokeDasharray="4 4" />
+        <path d="M90,350 Q160,290 240,320 T310,270" strokeWidth="1" />
+        <circle cx="200" cy="280" r="3" fill="#01472e" />
+        <circle cx="200" cy="280" r="14" stroke="#01472e" strokeWidth="0.5" strokeDasharray="2 2" />
+      </svg>
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: "easeOut" },
-  },
-};
+      <svg className="absolute top-[40%] -left-24 w-[600px] h-[600px] text-[#01472e]/5" viewBox="0 0 400 400" fill="none" stroke="currentColor">
+        <path d="M100,50 Q180,120 150,200 T220,350" strokeWidth="1" />
+        <path d="M120,30 Q200,100 170,180 T240,330" strokeWidth="1" />
+        <path d="M80,70 Q160,140 130,220 T200,370" strokeWidth="1" />
+        <path d="M140,10 Q220,80 190,160 T260,310" strokeWidth="1" strokeDasharray="4 4" />
+        <circle cx="150" cy="200" r="3" fill="#01472e" />
+        <circle cx="150" cy="200" r="12" stroke="#01472e" strokeWidth="0.5" strokeDasharray="2 2" />
+      </svg>
+    </div>
+  );
+}
 
 export default function Home() {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary via-primary to-secondary">
+    <div className="min-h-screen bg-bg-primary relative pt-20">
+      <TopographyOverlay />
+
       <motion.div
-        className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-32"
+        className="max-w-7xl mx-auto px-6 sm:px-8 py-16 sm:py-24 relative z-10"
         variants={containerVariants}
         initial="hidden"
         animate="visible"
       >
-        {/* Hero Section */}
-        <motion.div className="text-center mb-12 sm:mb-20" variants={itemVariants}>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4 sm:mb-6 text-text-primary">
-            Find Your Perfect
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-primary to-primary-hover">
-              Neighborhood
+        {/* HERO SECTION */}
+        <div className="min-h-[80vh] flex flex-col justify-center items-center text-center relative mb-24">
+          <motion.div variants={itemVariants} className="max-w-5xl">
+            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.3em] text-[#01472e] mb-6 block">
+              Neighborhood Intelligence Platform
             </span>
-          </h1>
-          <p className="text-base sm:text-lg md:text-xl text-text-secondary max-w-2xl mx-auto mb-6 sm:mb-8 px-2">
-            AI-powered insights to help you discover neighborhoods that match your lifestyle and priorities.
-          </p>
-          <Button
-            onClick={() => router.push("/app")}
-            size="lg"
-            className="gap-2 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-gray-950"
-            aria-label="Get started with neighborhood search"
-          >
-            Get Started <ArrowRight className="w-4 h-4" />
-          </Button>
-        </motion.div>
-
-        {/* Premium Features Section */}
-        <motion.div className="grid md:grid-cols-3 gap-6 mb-20" variants={containerVariants}>
-          {/* Feature Card 1 */}
-          <motion.div
-            variants={itemVariants}
-            {...hoverLift}
-            className="group relative"
-          >
-            {/* Gradient border effect */}
-            <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary to-primary-hover rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-xl -z-10" />
-
-            {/* Card */}
-            <motion.div
-              className="relative h-full p-8 rounded-xl border border-border/50 bg-primary/90 shadow-sm hover:shadow-lg transition-shadow duration-300 overflow-hidden"
-              whileHover={{ background: "rgba(250, 248, 243, 0.95)" }}
-            >
-              {/* Animated gradient background */}
-              <motion.div
-                className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                animate={{
-                  backgroundPosition: ["0% 0%", "100% 100%"],
-                }}
-                transition={{
-                  duration: 4,
-                  repeat: Infinity,
-                  repeatType: "reverse",
-                }}
-              />
-
-              {/* Content */}
-              <div className="relative z-10">
-                {/* Icon with hover animation */}
-                <motion.div
-                  className="w-12 h-12 rounded-lg bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center mb-5 group-hover:shadow-lg transition-shadow"
-                  whileHover={{ scale: 1.1, rotate: 10 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                >
-                  <MapPin className="w-6 h-6 text-primary" />
-                </motion.div>
-
-                {/* Heading */}
-                <h3 className="text-xl font-semibold text-text-primary mb-3 group-hover:text-primary transition-colors">
-                  Search Neighborhoods
-                </h3>
-
-                {/* Description */}
-                <p className="text-text-secondary leading-relaxed">
-                  Explore neighborhoods across the city and discover detailed scores tailored to your needs.
-                </p>
-
-                {/* Subtle bottom accent */}
-                <motion.div
-                  className="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-primary to-transparent opacity-0 group-hover:opacity-100"
-                  initial={{ width: 0 }}
-                  whileHover={{ width: "100%" }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                />
-              </div>
-            </motion.div>
-          </motion.div>
-
-          {/* Feature Card 2 */}
-          <motion.div
-            variants={itemVariants}
-            {...hoverLift}
-            className="group relative"
-          >
-            {/* Gradient border effect */}
-            <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary-hover to-primary rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-xl -z-10" />
-
-            {/* Card */}
-            <motion.div
-              className="relative h-full p-8 rounded-xl border border-border/50 bg-primary/90 shadow-sm hover:shadow-lg transition-shadow duration-300 overflow-hidden"
-              whileHover={{ background: "rgba(250, 248, 243, 0.95)" }}
-            >
-              {/* Animated gradient background */}
-              <motion.div
-                className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                animate={{
-                  backgroundPosition: ["0% 0%", "100% 100%"],
-                }}
-                transition={{
-                  duration: 4,
-                  repeat: Infinity,
-                  repeatType: "reverse",
-                  delay: 0.5,
-                }}
-              />
-
-              {/* Content */}
-              <div className="relative z-10">
-                {/* Icon with hover animation */}
-                <motion.div
-                  className="w-12 h-12 rounded-lg bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center mb-5 group-hover:shadow-lg transition-shadow"
-                  whileHover={{ scale: 1.1, rotate: -10 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                >
-                  <Zap className="w-6 h-6 text-primary" />
-                </motion.div>
-
-                {/* Heading */}
-                <h3 className="text-xl font-semibold text-text-primary mb-3 group-hover:text-primary transition-colors">
-                  Personalized Scoring
-                </h3>
-
-                {/* Description */}
-                <p className="text-text-secondary leading-relaxed">
-                  Get scores tailored to your lifestyle: Student, Professional, or Family with AI-driven analysis.
-                </p>
-
-                {/* Subtle bottom accent */}
-                <motion.div
-                  className="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-primary to-transparent opacity-0 group-hover:opacity-100"
-                  initial={{ width: 0 }}
-                  whileHover={{ width: "100%" }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                />
-              </div>
-            </motion.div>
-          </motion.div>
-
-          {/* Feature Card 3 */}
-          <motion.div
-            variants={itemVariants}
-            {...hoverLift}
-            className="group relative"
-          >
-            {/* Gradient border effect */}
-            <div className="absolute inset-0 bg-gradient-to-r from-primary-hover via-primary to-primary-hover rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-xl -z-10" />
-
-            {/* Card */}
-            <motion.div
-              className="relative h-full p-8 rounded-xl border border-border/50 bg-primary/90 shadow-sm hover:shadow-lg transition-shadow duration-300 overflow-hidden"
-              whileHover={{ background: "rgba(250, 248, 243, 0.95)" }}
-            >
-              {/* Animated gradient background */}
-              <motion.div
-                className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                animate={{
-                  backgroundPosition: ["0% 0%", "100% 100%"],
-                }}
-                transition={{
-                  duration: 4,
-                  repeat: Infinity,
-                  repeatType: "reverse",
-                  delay: 1,
-                }}
-              />
-
-              {/* Content */}
-              <div className="relative z-10">
-                {/* Icon with hover animation */}
-                <motion.div
-                  className="w-12 h-12 rounded-lg bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center mb-5 group-hover:shadow-lg transition-shadow"
-                  whileHover={{ scale: 1.1, rotate: 10 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                >
-                  <Shield className="w-6 h-6 text-primary" />
-                </motion.div>
-
-                {/* Heading */}
-                <h3 className="text-xl font-semibold text-text-primary mb-3 group-hover:text-primary transition-colors">
-                  AI Insights
-                </h3>
-
-                {/* Description */}
-                <p className="text-text-secondary leading-relaxed">
-                  Understand why a neighborhood is right for you with AI-generated summaries and detailed analysis.
-                </p>
-
-                {/* Subtle bottom accent */}
-                <motion.div
-                  className="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-primary to-transparent opacity-0 group-hover:opacity-100"
-                  initial={{ width: 0 }}
-                  whileHover={{ width: "100%" }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                />
-              </div>
-            </motion.div>
-          </motion.div>
-        </motion.div>
-
-        {/* AI Preview Section */}
-        <motion.div variants={itemVariants} className="mb-12 sm:mb-20">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="max-w-4xl mx-auto px-2"
-          >
-            {/* Header */}
-            <div className="text-center mb-8 sm:mb-12">
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.1 }}
-                className="inline-block px-3 py-2 rounded-full bg-primary/10 border border-primary/20 text-xs sm:text-sm font-medium text-primary mb-4"
+            <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-display uppercase leading-tight text-[#01472e] tracking-tight mb-8">
+              Explore your<br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#01472e] to-[#a3b18a]">neighborhood</span>
+            </h1>
+            <p className="text-base sm:text-lg md:text-xl text-[#01472e]/80 max-w-2xl mx-auto mb-12 font-sans leading-relaxed tracking-wide">
+              An architectural and geographic analysis engine evaluated across safety, health, connectivity, schools, and lifestyle metrics.
+            </p>
+            <div className="flex justify-center gap-4">
+              <Button
+                onClick={() => router.push("/app")}
+                size="lg"
+                className="shadow-lg"
+                aria-label="Start neighborhood search"
               >
-                ✨ See It In Action
-              </motion.div>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-text-primary mb-3">
-                AI-Powered Analysis
-              </h2>
-              <p className="text-sm sm:text-base md:text-lg text-text-secondary max-w-2xl mx-auto">
-                Watch how our AI evaluates a neighborhood across multiple factors in real-time.
-              </p>
+                Search Map <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
             </div>
+          </motion.div>
+        </div>
 
-            {/* AI Preview Card */}
-            <div className="relative group">
-              {/* Gradient border glow */}
-              <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary to-primary-hover rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-xl -z-10" />
+        {/* ASYMMETRIC EDITORIAL GRID (FEATURES) */}
+        <section className="mb-32">
+          <div className="border-t border-[#01472e]/10 pt-16 mb-16 flex flex-col md:flex-row md:items-baseline md:justify-between gap-4">
+            <h2 className="text-3xl sm:text-4xl font-display uppercase text-[#01472e]">
+              Evaluation Metrics
+            </h2>
+            <p className="text-sm font-sans tracking-wide text-[#01472e]/70 max-w-sm">
+              We evaluate neighborhoods using multi-layered indicators to build a deep structural analysis of urban spaces.
+            </p>
+          </div>
 
-              {/* Main Card */}
-              <motion.div
-                className="relative p-6 sm:p-8 md:p-12 rounded-2xl border border-border/50 bg-primary/95 shadow-lg hover:shadow-2xl transition-shadow duration-300 overflow-hidden"
-                whileHover={{ background: "rgba(250, 248, 243, 0.98)" }}
-              >
-                {/* Animated background gradient */}
-                <motion.div
-                  className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                  animate={{
-                    backgroundPosition: ["0% 0%", "100% 100%"],
-                  }}
-                  transition={{
-                    duration: 6,
-                    repeat: Infinity,
-                    repeatType: "reverse",
-                  }}
-                />
-
-                {/* Content */}
-                <div className="relative z-10">
-                  {/* Neighborhood Header */}
-                  <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.2 }}
-                    className="mb-8 flex items-center gap-3"
-                  >
-                    <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center">
-                      <svg
-                        className="w-6 h-6 text-primary"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M10.5 1.5H5.25A3.75 3.75 0 001.5 5.25v9.5A3.75 3.75 0 005.25 18.5h9.5a3.75 3.75 0 003.75-3.75v-5.25" />
-                      </svg>
-                    </div>
-                    <div>
-                      <h3 className="text-2xl font-bold text-text-primary">
-                        Brooklyn Heights
-                      </h3>
-                      <p className="text-text-secondary">Brooklyn, New York</p>
-                    </div>
-                  </motion.div>
-
-                  {/* Overall Score */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.3 }}
-                    className="mb-10 p-6 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20"
-                  >
-                    <p className="text-text-secondary text-sm font-medium mb-2">
-                      AI Score
-                    </p>
-                    <div className="flex items-baseline gap-2">
-                      <AnimatedNumber value={87} className="text-5xl font-bold text-primary" />
-                      <span className="text-2xl text-text-secondary">/100</span>
-                    </div>
-                    <p className="text-sm text-text-secondary mt-3">
-                      Excellent neighborhood match for most profiles
-                    </p>
-                  </motion.div>
-
-                  {/* Score Grid */}
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    whileInView={{ opacity: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.4 }}
-                    className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-10"
-                  >
-                    {[
-                      { label: "Budget", value: 85, icon: "💰" },
-                      { label: "Safety", value: 85, icon: "🛡️" },
-                      { label: "Schools", value: 92, icon: "🎓" },
-                      { label: "Commute", value: 72, icon: "🚗" },
-                      { label: "Walkability", value: 79, icon: "🚶" },
-                      { label: "Environment", value: 79, icon: "🌳" },
-                    ].map((item, idx) => (
-                      <motion.div
-                        key={item.label}
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        viewport={{ once: true }}
-                        transition={{ delay: 0.5 + idx * 0.1 }}
-                        className="p-4 rounded-lg bg-white/50 dark:bg-gray-800/30 border border-border/50 hover:border-primary/50 transition-colors group/item"
-                      >
-                        <p className="text-2xl mb-2">{item.icon}</p>
-                        <p className="text-xs text-text-secondary font-medium mb-2">
-                          {item.label}
-                        </p>
-                        <AnimatedNumber
-                          value={item.value}
-                          className="text-2xl font-bold text-primary"
-                        />
-                      </motion.div>
-                    ))}
-                  </motion.div>
-
-                  {/* AI Recommendation */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 1.1 }}
-                    className="p-6 rounded-xl bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20"
-                  >
-                    <div className="flex gap-3">
-                      <motion.div
-                        animate={{ scale: [1, 1.2, 1] }}
-                        transition={{
-                          duration: 2,
-                          repeat: Infinity,
-                          ease: "easeInOut",
-                        }}
-                        className="flex-shrink-0 w-6 h-6 text-primary text-lg"
-                      >
-                        🤖
-                      </motion.div>
-                      <div className="flex-1">
-                        <p className="text-sm font-semibold text-text-primary mb-2">
-                          AI Recommendation
-                        </p>
-                        <p className="text-sm text-text-secondary leading-relaxed">
-                          Brooklyn Heights is an excellent choice for families seeking quality education and safety. The neighborhood excels in schools and safety metrics, though budget considerations apply to renters. Strong infrastructure and walkability make it ideal for professionals seeking established communities.
-                        </p>
-                      </div>
-                    </div>
-                  </motion.div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            {/* Asymmetric card 1 (Large - spans 7 cols) */}
+            <motion.div
+              variants={itemVariants}
+              whileHover={{ y: -6 }}
+              className="lg:col-span-7 bg-[#e9edc9] rounded-[2.5rem] p-8 sm:p-12 border border-[#01472e]/10 flex flex-col justify-between min-h-[400px] shadow-md transition-all duration-500 ease-premium"
+            >
+              <div>
+                <div className="w-12 h-12 rounded-full bg-[#01472e] flex items-center justify-center mb-8 text-[#fefae0]">
+                  <Compass className="w-5 h-5" />
                 </div>
-              </motion.div>
+                <h3 className="text-3xl sm:text-4xl font-display uppercase text-[#01472e] mb-4">
+                  Spatial Intelligence
+                </h3>
+                <p className="text-base text-[#01472e]/80 font-sans max-w-md leading-relaxed">
+                  Evaluate neighborhoods across schools, connectivity, safety, and transit networks. We render physical city characteristics into clean, structured intelligence.
+                </p>
+              </div>
+              <div className="border-t border-[#01472e]/10 pt-6 mt-8 flex justify-between items-center">
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#01472e]">01 / Cartography Data</span>
+                <span className="text-xs font-bold">10,000+ Districts</span>
+              </div>
+            </motion.div>
+
+            {/* Asymmetric card 2 (Medium - spans 5 cols) */}
+            <motion.div
+              variants={itemVariants}
+              whileHover={{ y: -6 }}
+              className="lg:col-span-5 bg-[#ccd5ae] rounded-[2.5rem] p-8 sm:p-12 border border-[#01472e]/10 flex flex-col justify-between min-h-[400px] shadow-md transition-all duration-500 ease-premium"
+            >
+              <div>
+                <div className="w-12 h-12 rounded-full bg-[#01472e] flex items-center justify-center mb-8 text-[#fefae0]">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <h3 className="text-3xl font-display uppercase text-[#01472e] mb-4">
+                  Tailored Fit
+                </h3>
+                <p className="text-base text-[#01472e]/80 font-sans leading-relaxed">
+                  Adjust metrics dynamically to match your lifestyle profile: Student, Professional, or Family, and witness weights recalculate in real-time.
+                </p>
+              </div>
+              <div className="border-t border-[#01472e]/10 pt-6 mt-8 flex justify-between items-center">
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#01472e]">02 / Personalized Engine</span>
+                <span className="text-xs font-bold">Weighted Scores</span>
+              </div>
+            </motion.div>
+
+            {/* Asymmetric card 3 (Medium - spans 5 cols) */}
+            <motion.div
+              variants={itemVariants}
+              whileHover={{ y: -6 }}
+              className="lg:col-span-5 bg-[#fefae0] rounded-[2.5rem] p-8 sm:p-12 border border-[#01472e]/15 flex flex-col justify-between min-h-[400px] shadow-md transition-all duration-500 ease-premium"
+            >
+              <div>
+                <div className="w-12 h-12 rounded-full bg-[#01472e] flex items-center justify-center mb-8 text-[#fefae0]">
+                  <Sparkles className="w-5 h-5" />
+                </div>
+                <h3 className="text-3xl font-display uppercase text-[#01472e] mb-4">
+                  Narrative Analysis
+                </h3>
+                <p className="text-base text-[#01472e]/80 font-sans leading-relaxed">
+                  AI reads, summarizes, and synthesizes score results into structured, long-form editorial profiles resembling neighborhood reviews in magazines.
+                </p>
+              </div>
+              <div className="border-t border-[#01472e]/10 pt-6 mt-8 flex justify-between items-center">
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#01472e]">03 / Narrative Insights</span>
+                <span className="text-xs font-bold">Editorial Synthesis</span>
+              </div>
+            </motion.div>
+
+            {/* Asymmetric card 4 (Large - spans 7 cols) */}
+            <motion.div
+              variants={itemVariants}
+              whileHover={{ y: -6 }}
+              className="lg:col-span-7 bg-[#e9edc9]/50 rounded-[2.5rem] p-8 sm:p-12 border border-[#01472e]/10 flex flex-col justify-between min-h-[400px] shadow-md transition-all duration-500 ease-premium"
+            >
+              <div>
+                <div className="w-12 h-12 rounded-full bg-[#01472e] flex items-center justify-center mb-8 text-[#fefae0]">
+                  <Map className="w-5 h-5" />
+                </div>
+                <h3 className="text-3xl sm:text-4xl font-display uppercase text-[#01472e] mb-4">
+                  Comparative Analysis
+                </h3>
+                <p className="text-base text-[#01472e]/80 font-sans max-w-md leading-relaxed">
+                  Compare two neighborhoods side-by-side. Our intelligence engine weighs categories in parallel, helping you evaluate tradeoffs dynamically.
+                </p>
+              </div>
+              <div className="border-t border-[#01472e]/10 pt-6 mt-8 flex justify-between items-center">
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#01472e]">04 / Urban Tradeoffs</span>
+                <span className="text-xs font-bold">Parallel Matrix</span>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* LIVE DEMO: ARCHITECTURAL REPORT STYLE */}
+        <section className="mb-32">
+          <div className="border-t border-[#01472e]/10 pt-16 mb-16 text-center max-w-2xl mx-auto">
+            <span className="px-3 py-1.5 rounded-full border border-[#01472e]/20 text-[10px] font-bold uppercase tracking-[0.2em] text-[#01472e] mb-4 inline-block">
+              Interactive Blueprint
+            </span>
+            <h2 className="text-4xl sm:text-5xl font-display uppercase text-[#01472e] mb-6">
+              Sample Assessment
+            </h2>
+            <p className="text-[#01472e]/80 font-sans leading-relaxed">
+              Observe how our system parses, structures, and documents neighborhood dynamics in real-time.
+            </p>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 100 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+            className="bg-[#ccd5ae]/30 rounded-[3rem] p-6 sm:p-10 border border-[#01472e]/10 max-w-4xl mx-auto shadow-xl"
+          >
+            {/* Demo Dashboard Layout */}
+            <div className="bg-[#fefae0] rounded-[2.5rem] p-8 sm:p-12 border border-[#01472e]/15 shadow-sm">
+              {/* Header */}
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#01472e]/10 pb-8 mb-8">
+                <div>
+                  <h3 className="text-3xl sm:text-4xl font-display uppercase text-[#01472e]">
+                    Brooklyn Heights
+                  </h3>
+                  <p className="text-sm text-[#01472e]/60 flex items-center gap-1.5 mt-2 font-medium">
+                    <MapPin className="w-4 h-4" /> Brooklyn, New York
+                  </p>
+                </div>
+                <div className="flex items-baseline gap-1.5">
+                  <AnimatedNumber value={87} className="text-6xl sm:text-7xl font-display text-[#01472e] leading-none" />
+                  <span className="text-lg font-bold text-[#01472e]/50">/100</span>
+                </div>
+              </div>
+
+              {/* Grid of Scores */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 mb-8">
+                {[
+                  { label: "Safety", value: 85, icon: ShieldCheck },
+                  { label: "Schools", value: 92, icon: GraduationCap },
+                  { label: "Healthcare", value: 89, icon: HeartPulse },
+                  { label: "Connectivity", value: 72, icon: Compass },
+                  { label: "Transport", value: 79, icon: Map },
+                  { label: "Amenities", value: 83, icon: Sparkles },
+                ].map((item) => (
+                  <div
+                    key={item.label}
+                    className="p-5 rounded-3xl bg-[#e9edc9]/40 border border-[#01472e]/5 hover:border-[#01472e]/20 transition-all duration-300 group"
+                  >
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="w-8 h-8 rounded-full bg-[#01472e]/10 flex items-center justify-center text-[#01472e]">
+                        <item.icon className="w-4 h-4" />
+                      </div>
+                      <AnimatedNumber value={item.value} className="text-xl sm:text-2xl font-display text-[#01472e]" />
+                    </div>
+                    <span className="text-[10px] font-sans font-bold uppercase tracking-[0.2em] text-[#01472e]/60">
+                      {item.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* AI Insight Paragraph */}
+              <div className="p-8 rounded-[2rem] bg-[#e9edc9] border border-[#01472e]/10">
+                <h4 className="text-xs font-bold uppercase tracking-[0.25em] text-[#01472e] mb-4 flex items-center gap-2">
+                  <Sparkles className="w-4 h-4" /> Narrative Assessment
+                </h4>
+                <p className="text-sm text-[#01472e]/90 leading-relaxed font-sans font-medium">
+                  Brooklyn Heights registers a premium residential score driven by historic architectural integrity, massive tree cover, and highly structured school networks. The safety index performs strongly, and transit access points are dense, though real estate prices remain a clear barrier to access.
+                </p>
+              </div>
             </div>
           </motion.div>
+        </section>
+
+        {/* BOTTOM CTA: Sage Panel */}
+        <motion.div
+          className="bg-[#ccd5ae] rounded-[5rem] p-12 sm:p-20 text-center relative overflow-hidden border border-[#01472e]/10 shadow-lg"
+          variants={fadeInUp}
+        >
+          <div className="relative z-10 max-w-xl mx-auto">
+            <h2 className="text-4xl sm:text-6xl font-display uppercase text-[#01472e] mb-6">
+              Locate your perfect neighborhood
+            </h2>
+            <p className="text-base text-[#01472e]/85 max-w-sm mx-auto mb-10 font-sans">
+              Discover and compare locations based on structural urban metrics in under two minutes.
+            </p>
+            <Button
+              onClick={() => router.push("/app")}
+              variant="default"
+              size="lg"
+              className="shadow-md bg-[#01472e] text-[#fefae0] hover:bg-[#01472e]/90"
+            >
+              Start Search <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </div>
         </motion.div>
 
-        {/* CTA Section */}
-        <motion.div
-          className="text-center bg-gradient-to-r from-primary to-primary-hover rounded-xl p-12"
-          variants={itemVariants}
-        >
-          <h2 className="text-3xl font-bold mb-4 text-text-primary">Ready to find your neighborhood?</h2>
-          <p className="text-lg mb-8 text-text-secondary">
-            Start exploring in under 2 minutes.
-          </p>
-          <Button
-            onClick={() => router.push("/app")}
-            variant="secondary"
-            size="lg"
-            className="gap-2"
-          >
-            Search Now <ArrowRight className="w-4 h-4" />
-          </Button>
-        </motion.div>
       </motion.div>
     </div>
   );

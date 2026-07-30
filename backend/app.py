@@ -35,6 +35,16 @@ async def lifespan(app: FastAPI):
 
     log_configuration()
 
+    # Initialize database
+    try:
+        logger.info("Initializing database...")
+        from backend.database.connection import engine, Base
+        import backend.database.models as db_models
+        Base.metadata.create_all(bind=engine)
+        logger.info("✓ Database tables initialized")
+    except Exception as e:
+        logger.error(f"Database initialization failed: {e}", exc_info=True)
+
     try:
         logger.info("Initializing provider registry...")
         registry = get_provider_registry()

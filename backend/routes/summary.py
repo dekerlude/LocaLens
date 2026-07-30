@@ -4,6 +4,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from backend.schemas.neighborhood import AISummaryRequest, AISummaryResponse
 from backend.services.ai import generate_personalized_insight
+from backend.services.personalization import get_neighborhood_factors
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/summary", tags=["summary"])
@@ -31,16 +32,11 @@ async def generate_summary(request: AISummaryRequest):
     - Practical observations
     """
     try:
-        # Load neighborhood data
-        data = load_neighborhoods()
-        neighborhood = None
-        for n in data["neighborhoods"]:
-            if n["id"] == request.neighborhood_id:
-                neighborhood = n
-                break
-
-        if not neighborhood:
-            logger.warning(f"Neighborhood not found: {request.neighborhood_id}")
+        # Resolve neighborhood factors and name
+        try:
+            name, _ = get_neighborhood_factors(request.neighborhood_id)
+        except Exception as e:
+            logger.warning(f"Neighborhood lookup failed for {request.neighborhood_id}: {e}")
             raise HTTPException(status_code=404, detail="Neighborhood not found")
 
         # Validate factor breakdown
@@ -58,7 +54,7 @@ async def generate_summary(request: AISummaryRequest):
 
         # Generate AI insight
         insight = await generate_personalized_insight(
-            neighborhood_name=neighborhood.get('name', 'Unknown'),
+            neighborhood_name=name,
             personalized_score=request.personalizedScore,
             priorities=request.priorities,
             factor_breakdown=request.factorBreakdown,

@@ -116,8 +116,14 @@ class OpenStreetMapProvider(DataProvider):
             ValueError: If location not found
         """
         try:
-            # Extract OSM ID
-            osm_id = location_id.replace("osm_", "")
+            # Extract OSM ID and normalize to uppercase
+            raw_id = location_id.replace("osm_", "").upper()
+            
+            # Nominatim lookup requires prefix N, W, or R. Default to N (node) if missing.
+            if len(raw_id) > 0 and raw_id[0] in ["N", "W", "R"]:
+                osm_id = raw_id
+            else:
+                osm_id = f"N{raw_id}"
 
             logger.info(f"Fetching OSM details for {osm_id}")
 
@@ -185,8 +191,12 @@ class OpenStreetMapProvider(DataProvider):
         name = result.get("name", "Unknown")
         display_name = result.get("display_name", "")
 
+        # Get OSM type and resolve prefix character
+        osm_type = result.get("osm_type", "node")
+        osm_type_char = osm_type[0].lower() if osm_type else "n"
+
         return Location(
-            location_id=f"osm_{result['osm_id']}",
+            location_id=f"osm_{osm_type_char}{result['osm_id']}",
             name=name,
             formatted_address=display_name,
             city=city or "Unknown",

@@ -23,81 +23,52 @@ export function ComparisonHeader({
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6 }}
-      className="sticky top-0 z-30 border-b border-border/50 bg-gradient-to-b from-white/80 to-white/40 dark:from-primary/20 dark:to-primary/10 backdrop-blur-xl shadow-sm hover:shadow-md transition-shadow"
+      className="sticky top-0 z-30 border-b border-[#01472e]/10 bg-cream/80 backdrop-blur-xl shadow-sm transition-shadow"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Top Actions Row */}
         <div className="flex items-center justify-between mb-6">
-          <motion.button
-            whileHover={{ x: -4 }}
-            whileTap={{ scale: 0.95 }}
+          <button
             onClick={onBack}
-            className="inline-flex items-center gap-2 text-primary hover:text-primary-hover transition-colors font-medium text-sm"
+            className="inline-flex items-center gap-2 text-forest hover:text-forest/70 transition-colors font-sans font-bold uppercase tracking-wider text-xs"
           >
             <ArrowLeft className="w-4 h-4" />
             Back
-          </motion.button>
+          </button>
 
           <div className="flex gap-3">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+            <button
               onClick={onShare}
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary font-medium text-sm transition-colors border border-primary/20 hover:border-primary/50"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#ccd5ae]/20 hover:bg-[#ccd5ae]/40 text-[#01472e] font-sans font-bold uppercase tracking-wider text-[10px] transition-all border border-[#01472e]/10"
             >
-              <Share2 className="w-4 h-4" />
+              <Share2 className="w-3.5 h-3.5" />
               Share
-            </motion.button>
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+            </button>
+            <button
               onClick={onExport}
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary font-medium text-sm transition-colors border border-primary/20 hover:border-primary/50"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#ccd5ae]/20 hover:bg-[#ccd5ae]/40 text-[#01472e] font-sans font-bold uppercase tracking-wider text-[10px] transition-all border border-[#01472e]/10"
             >
-              <Download className="w-4 h-4" />
+              <Download className="w-3.5 h-3.5" />
               Export
-            </motion.button>
+            </button>
           </div>
         </div>
 
         {/* Title Section */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2, duration: 0.6 }}
-          className="flex items-center justify-center gap-3 sm:gap-6 flex-wrap"
-        >
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3 }}
-            className="flex items-center gap-2"
-          >
-            <h1 className="text-2xl sm:text-3xl font-bold text-text-primary">
-              {neighborhood1}
-            </h1>
-          </motion.div>
+        <div className="flex items-center justify-center gap-4 sm:gap-6 flex-wrap">
+          <h1 className="text-xl sm:text-2xl font-display uppercase tracking-wider text-[#01472e]">
+            {neighborhood1}
+          </h1>
 
-          <motion.div
-            className="flex items-center gap-2 text-text-secondary"
-            animate={{ opacity: [0.6, 1, 0.6] }}
-            transition={{ duration: 2, repeat: Infinity }}
-          >
-            <Zap className="w-5 h-5 text-primary" />
-            <span className="text-lg sm:text-xl font-semibold">vs</span>
-          </motion.div>
+          <div className="flex items-center gap-2 text-[#01472e]/40">
+            <Zap className="w-4 h-4 text-forest" />
+            <span className="text-sm font-display uppercase tracking-widest">vs</span>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.4 }}
-            className="flex items-center gap-2"
-          >
-            <h1 className="text-2xl sm:text-3xl font-bold text-text-primary">
-              {neighborhood2}
-            </h1>
-          </motion.div>
-        </motion.div>
+          <h1 className="text-xl sm:text-2xl font-display uppercase tracking-wider text-[#01472e]">
+            {neighborhood2}
+          </h1>
+        </div>
       </div>
     </motion.div>
   );

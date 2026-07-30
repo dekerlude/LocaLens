@@ -12,10 +12,10 @@ export default function RankingList({ items }: RankingListProps) {
       {items.map((item, index) => (
         <div
           key={item}
-          className="flex items-center gap-3 p-3 bg-white border border-gray-200 rounded-lg"
+          className="flex items-center gap-3 p-3 bg-bg-secondary border border-border-light rounded-lg transition-colors hover:border-border-dark"
         >
           <RankingBadge rank={index + 1} />
-          <span className="font-medium text-gray-900">{item}</span>
+          <span className="font-medium text-text-primary">{item}</span>
         </div>
       ))}
     </div>

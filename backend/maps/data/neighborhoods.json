@@ -1021,7 +1021,7 @@
       "infrastructure": 78
     },
     {
-      "id": 3,
+      "id": 61,
       "name": "Phase 7",
       "city": "Mohali",
       "state": "Punjab",
@@ -1038,7 +1038,7 @@
       "infrastructure": 85
     },
     {
-      "id": 4,
+      "id": 62,
       "name": "Koramangala",
       "city": "Bangalore",
       "state": "Karnataka",
@@ -1055,7 +1055,7 @@
       "infrastructure": 80
     },
     {
-      "id": 5,
+      "id": 63,
       "name": "Indiranagar",
       "city": "Bangalore",
       "state": "Karnataka",
