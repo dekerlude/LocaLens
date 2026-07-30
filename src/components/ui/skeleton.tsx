@@ -10,7 +10,7 @@ function Skeleton({
   return (
     <motion.div
       className={cn(
-        "relative overflow-hidden rounded-lg bg-gradient-to-r from-gray-200 via-gray-150 to-gray-200 dark:from-gray-800 dark:via-gray-750 dark:to-gray-800",
+        "relative overflow-hidden rounded-lg bg-gradient-to-r from-tertiary via-secondary to-tertiary",
         className
       )}
       animate={{

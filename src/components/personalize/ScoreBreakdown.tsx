@@ -1,5 +1,9 @@
 'use client'
 
+import { motion } from 'framer-motion'
+import { Card } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+
 interface ScoreBreakdownProps {
   personalizedScore: number
   priorities: string[]
@@ -9,52 +13,83 @@ export default function ScoreBreakdown({
   personalizedScore,
   priorities,
 }: ScoreBreakdownProps) {
-  const getScoreColor = (score: number) => {
-    if (score >= 80) return 'text-green-600'
-    if (score >= 70) return 'text-blue-600'
-    if (score >= 60) return 'text-yellow-600'
-    return 'text-orange-600'
+  const getScoreLabel = (score: number) => {
+    if (score >= 80) return 'Excellent'
+    if (score >= 70) return 'Very Good'
+    if (score >= 60) return 'Good'
+    if (score >= 40) return 'Fair'
+    return 'Poor'
   }
 
-  const getScoreBackground = (score: number) => {
-    if (score >= 80) return 'bg-green-50'
-    if (score >= 70) return 'bg-blue-50'
-    if (score >= 60) return 'bg-yellow-50'
-    return 'bg-orange-50'
+  const getScoreVariant = (score: number): 'default' | 'success' | 'warning' | 'danger' => {
+    if (score >= 80) return 'success'
+    if (score >= 60) return 'warning'
+    if (score >= 40) return 'default'
+    return 'danger'
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Score Display */}
-      <div className={`p-6 rounded-lg ${getScoreBackground(personalizedScore)}`}>
-        <div className="text-center">
-          <p className="text-sm text-gray-600 mb-2">Personalized Neighborhood Score</p>
-          <div className={`text-5xl font-bold ${getScoreColor(personalizedScore)} mb-2`}>
-            {personalizedScore.toFixed(0)}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+      >
+        <Card className="p-8 bg-gradient-to-br from-white via-white to-gray-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-950 border-0 shadow-xl">
+          <div className="text-center">
+            <p className="text-sm font-medium text-text-secondary uppercase tracking-wide mb-4">
+              Your Personalized Score
+            </p>
+            <motion.div
+              className="text-7xl font-bold bg-gradient-primary bg-clip-text text-transparent mb-2"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+            >
+              {personalizedScore.toFixed(0)}
+            </motion.div>
+            <div className="flex items-center justify-center gap-3 mt-4">
+              <p className="text-text-tertiary">/100</p>
+              <Badge variant={getScoreVariant(personalizedScore)}>
+                {getScoreLabel(personalizedScore)}
+              </Badge>
+            </div>
+            <p className="text-text-secondary text-sm mt-6">
+              Based on your top 5 priorities
+            </p>
           </div>
-          <p className="text-gray-600">
-            out of 100 • Based on your top 5 priorities
-          </p>
-        </div>
-      </div>
+        </Card>
+      </motion.div>
 
       {/* Your Priorities */}
-      <div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-3">Your Priorities</h3>
-        <div className="space-y-2">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.1 }}
+      >
+        <h3 className="text-xl font-bold text-text-primary mb-4">Ranked by You</h3>
+        <div className="space-y-3">
           {priorities.map((priority, index) => (
-            <div
+            <motion.div
               key={priority}
-              className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.4, delay: 0.2 + index * 0.05 }}
+              className="flex items-center gap-4 p-4 bg-secondary rounded-lg border border-border hover:border-primary/30 transition-colors"
             >
-              <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-blue-600 text-white rounded-full font-bold text-sm">
+              <motion.div
+                className="flex-shrink-0 w-9 h-9 flex items-center justify-center bg-gradient-primary text-text-primary rounded-full font-bold text-sm"
+                animate={{ scale: [1, 1.05, 1] }}
+                transition={{ duration: 2, delay: index * 0.1, repeat: Infinity }}
+              >
                 {index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : index + 1}
-              </div>
-              <span className="font-medium text-gray-900">{priority}</span>
-            </div>
+              </motion.div>
+              <span className="font-medium text-text-primary flex-1">{priority}</span>
+            </motion.div>
           ))}
         </div>
-      </div>
+      </motion.div>
     </div>
   )
 }

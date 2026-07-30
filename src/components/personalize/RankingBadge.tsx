@@ -30,7 +30,7 @@ export default function RankingBadge({ rank, size = 'md' }: RankingBadgeProps) {
     <div
       className={clsx(
         sizeClasses[size],
-        'flex items-center justify-center bg-blue-600 text-white rounded-full font-bold'
+        'flex items-center justify-center bg-primary text-text-primary rounded-full font-bold'
       )}
     >
       {rank}

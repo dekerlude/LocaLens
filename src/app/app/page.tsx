@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { apiClient } from "@/lib/api";
 import { SearchResponse, NeighborhoodBasic } from "@/types/api";
 import { Search, MapPin, ChevronRight, Loader2 } from "lucide-react";
+import { AmbientBackground } from "@/components/common/AmbientBackground";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -72,52 +73,7 @@ export default function AppHome() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-primary/5 via-white to-gray-50 dark:from-primary/10 dark:via-gray-950 dark:to-gray-900 relative overflow-hidden">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <motion.div
-          className="absolute top-20 right-10 w-72 h-72 bg-gradient-primary rounded-full opacity-20 blur-3xl"
-          animate={{
-            y: [0, -30, 0],
-            x: [0, 30, 0],
-          }}
-          transition={{
-            duration: 6,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
-        <motion.div
-          className="absolute bottom-20 left-10 w-72 h-72 bg-primary/20 rounded-full opacity-10 blur-3xl"
-          animate={{
-            y: [0, 30, 0],
-            x: [0, -30, 0],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 1,
-          }}
-        />
-      </div>
-
-      {/* Floating glowing elements */}
-      <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-primary rounded-full opacity-60 hidden lg:block">
-        <motion.div
-          className="w-1 h-1 bg-primary rounded-full"
-          animate={{
-            boxShadow: [
-              "0 0 10px rgba(0, 112, 243, 0.4)",
-              "0 0 30px rgba(0, 112, 243, 0.8)",
-              "0 0 10px rgba(0, 112, 243, 0.4)",
-            ],
-          }}
-          transition={{
-            duration: 3,
-            repeat: Infinity,
-          }}
-        />
-      </div>
+      <AmbientBackground />
 
       <motion.div
         className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12"
@@ -127,10 +83,10 @@ export default function AppHome() {
       >
         {/* Header */}
         <motion.div className="mb-12 text-center" variants={itemVariants}>
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+          <h1 className="text-3xl sm:text-4xl font-bold text-text-primary mb-4">
             Find Your Neighborhood
           </h1>
-          <p className="text-gray-600 dark:text-gray-300 text-lg">
+          <p className="text-text-secondary text-lg">
             Search and discover neighborhoods that match your lifestyle
           </p>
         </motion.div>
@@ -140,15 +96,17 @@ export default function AppHome() {
           className="relative max-w-2xl mx-auto mb-12"
           variants={itemVariants}
         >
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <div className="relative group">
+            <div className="absolute -inset-0.5 bg-gradient-primary opacity-0 group-focus-within:opacity-100 rounded-xl blur transition duration-300 -z-10" />
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/90 to-secondary/80 rounded-xl -z-10" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-text-secondary pointer-events-none" />
             <input
               type="text"
               placeholder="Search neighborhoods, cities, or addresses..."
               value={query}
               onChange={(e) => handleSearch(e.target.value)}
               onFocus={() => query && setShowSuggestions(true)}
-              className="w-full pl-12 pr-4 py-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+              className="w-full pl-12 pr-4 py-3.5 rounded-xl border border-transparent bg-transparent text-text-primary placeholder-text-tertiary focus:outline-none transition-all duration-300"
             />
             {isLoading && (
               <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary animate-spin" />
@@ -158,23 +116,23 @@ export default function AppHome() {
           {/* Search Results Dropdown */}
           {showSuggestions && (
             <motion.div
-              className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-50 max-h-96 overflow-y-auto"
+              className="absolute top-full left-0 right-0 mt-3 bg-primary/95 border border-border/30 rounded-xl shadow-2xl z-50 max-h-96 overflow-y-auto"
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
             >
               {error && (
-                <div className="p-4 text-red-600 dark:text-red-400">
+                <div className="p-4 text-danger">
                   {error}
                 </div>
               )}
               {isLoading && (
-                <div className="p-4 text-center text-gray-600 dark:text-gray-400">
+                <div className="p-4 text-center text-text-secondary">
                   Searching...
                 </div>
               )}
               {!isLoading && searchResults.length === 0 && query && (
-                <div className="p-4 text-center text-gray-600 dark:text-gray-400">
+                <div className="p-4 text-center text-text-secondary">
                   No neighborhoods found for &quot;{query}&quot;
                 </div>
               )}
@@ -182,13 +140,14 @@ export default function AppHome() {
                 <motion.button
                   key={neighborhood.id}
                   onClick={() => handleSelect(neighborhood.id)}
-                  className="w-full text-left px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 border-b border-gray-100 dark:border-gray-700 last:border-b-0 transition-colors"
+                  className="w-full text-left px-4 py-3 hover:bg-primary-hover/20 border-b border-border/20 last:border-b-0 transition-colors"
                   whileHover={{ paddingLeft: 20 }}
+                  whileTap={{ scale: 0.98 }}
                 >
-                  <div className="font-semibold text-gray-900 dark:text-white">
+                  <div className="font-semibold text-text-primary">
                     {neighborhood.name}
                   </div>
-                  <div className="text-sm text-gray-500 dark:text-gray-400">
+                  <div className="text-sm text-text-secondary">
                     {neighborhood.city}, {neighborhood.state}
                   </div>
                 </motion.button>
@@ -200,7 +159,7 @@ export default function AppHome() {
         {/* Results Section */}
         {searchResults.length > 0 && !showSuggestions && (
           <motion.div className="space-y-6" variants={containerVariants}>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
+            <h2 className="text-2xl font-bold text-text-primary mb-6">
               Search Results for &quot;{query}&quot;
             </h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -211,28 +170,37 @@ export default function AppHome() {
                   whileHover={{ y: -8 }}
                   custom={index}
                 >
-                  <Card
+                  <button
                     onClick={() => handleSelect(neighborhood.id)}
-                    className="cursor-pointer p-6 hover:shadow-lg transition-shadow h-full bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                    className="w-full relative group h-full"
                   >
-                    <div className="flex items-start justify-between mb-4">
-                      <div>
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                          {neighborhood.name}
-                        </h3>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                          <MapPin className="w-4 h-4" />
-                          {neighborhood.city}, {neighborhood.state}
+                    <div className="absolute -inset-0.5 bg-gradient-primary opacity-0 group-hover:opacity-100 rounded-lg blur transition duration-300 -z-10" />
+                    <Card className="cursor-pointer p-6 h-full bg-primary border border-border/50 hover:border-border transition-all">
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="text-left">
+                          <h3 className="text-lg font-semibold text-text-primary">
+                            {neighborhood.name}
+                          </h3>
+                          <p className="text-sm text-text-secondary flex items-center gap-1 mt-1">
+                            <MapPin className="w-4 h-4" />
+                            {neighborhood.city}, {neighborhood.state}
+                          </p>
+                        </div>
+                        <motion.div
+                          initial={{ x: 0 }}
+                          whileHover={{ x: 4 }}
+                          transition={{ type: "spring", stiffness: 300 }}
+                        >
+                          <ChevronRight className="w-5 h-5 text-text-secondary" />
+                        </motion.div>
+                      </div>
+                      <div className="pt-4 border-t border-white/10 dark:border-white/5">
+                        <p className="text-xs text-text-tertiary">
+                          {neighborhood.latitude.toFixed(4)}°N, {neighborhood.longitude.toFixed(4)}°W
                         </p>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-gray-400" />
-                    </div>
-                    <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Coordinates: {neighborhood.latitude.toFixed(4)}, {neighborhood.longitude.toFixed(4)}
-                      </p>
-                    </div>
-                  </Card>
+                    </Card>
+                  </button>
                 </motion.div>
               ))}
             </div>

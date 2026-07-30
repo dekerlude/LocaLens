@@ -17,12 +17,6 @@ body {
   font-family: var(--font-family);
 }
 
-@media (prefers-color-scheme: dark) {
-  body {
-    @apply bg-gray-950 text-white;
-  }
-}
-
 /* Disable animations for users who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -60,23 +54,25 @@ html {
 
 /* Focus visible ring styling for accessibility */
 :focus-visible {
-  @apply outline-none ring-2 ring-blue-500 ring-offset-2 dark:ring-offset-gray-950;
+  @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-primary;
 }
 
 /* Selection styling */
 ::selection {
-  @apply bg-blue-500/30 text-inherit;
+  background-color: rgba(160, 130, 109, 0.3);
+  color: inherit;
 }
 
 ::-moz-selection {
-  @apply bg-blue-500/30 text-inherit;
+  background-color: rgba(160, 130, 109, 0.3);
+  color: inherit;
 }
 
 /* Enhanced form input styling */
 input:focus,
 textarea:focus,
 select:focus {
-  @apply ring-2 ring-blue-500 ring-offset-0 border-blue-500;
+  @apply ring-2 ring-primary ring-offset-0 border-primary;
 }
 
 /* Smooth transitions for interactive elements */

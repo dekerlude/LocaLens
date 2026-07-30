@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { User, Home, Menu, X } from "lucide-react";
 import Link from "next/link";
@@ -14,6 +14,16 @@ const navItems = [
 export function AppHeader() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 10);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const isActive = (href: string) => pathname === href;
 
@@ -28,12 +38,27 @@ export function AppHeader() {
         aria-label="Application navigation"
       >
         {/* Glassmorphic background */}
-        <div className="absolute inset-0 bg-primary/50 backdrop-blur-md border-b border-white/10 dark:bg-primary/30 dark:border-white/5" />
+        <motion.div
+          className="absolute inset-0 border-b border-border"
+          animate={{
+            backgroundColor: scrolled
+              ? "rgba(250, 248, 243, 0.95)"
+              : "rgba(250, 248, 243, 0.9)",
+            backdropFilter: scrolled ? "blur(12px)" : "blur(8px)",
+          }}
+          transition={{ duration: 0.3 }}
+          style={{
+            background: scrolled
+              ? "rgba(250, 248, 243, 0.95)"
+              : "rgba(250, 248, 243, 0.9)",
+            backdropFilter: scrolled ? "blur(12px)" : "blur(8px)",
+          }}
+        />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
-            <Link href="/app" className="flex-shrink-0">
+            <Link href="/" className="flex-shrink-0">
               <motion.div
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
@@ -41,7 +66,7 @@ export function AppHeader() {
                 className="flex items-center gap-2 group"
               >
                 <div className="w-8 h-8 rounded-lg bg-gradient-primary flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
-                  <span className="text-white font-bold text-lg">L</span>
+                  <span className="text-text-primary font-bold text-lg">L</span>
                 </div>
                 <span className="text-lg font-semibold text-text-primary hidden sm:inline bg-gradient-to-r from-primary to-primary-hover bg-clip-text text-transparent">
                   LocalLens
@@ -113,7 +138,7 @@ export function AppHeader() {
             <motion.button
               whileTap={{ scale: 0.95 }}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-md hover:bg-white/10 dark:hover:bg-white/5 transition-colors"
+              className="md:hidden p-2 rounded-md hover:bg-primary/10 transition-colors"
             >
               <AnimatePresence mode="wait">
                 {mobileMenuOpen ? (
@@ -149,7 +174,7 @@ export function AppHeader() {
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.3 }}
-                className="md:hidden overflow-hidden border-t border-white/10 dark:border-white/5"
+                className="md:hidden overflow-hidden border-t border-border/30"
               >
                 <nav className="flex flex-col gap-1 py-4">
                   {navItems.map((item) => {

@@ -123,17 +123,16 @@ function PersonalizeContent() {
   }
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen bg-gradient-to-b from-primary via-secondary to-tertiary relative overflow-hidden">
       <div className="container mx-auto px-4 py-12">
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-2xl mx-auto relative z-10">
           {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
-              Personalize Your Score
+          <div className="mb-12 text-center">
+            <h1 className="text-4xl font-bold text-text-primary mb-3">
+              What Matters to You?
             </h1>
-            <p className="text-gray-600">
-              Choose what matters most to you, and we&apos;ll personalize the neighborhood
-              score based on your priorities.
+            <p className="text-lg text-text-secondary max-w-xl mx-auto">
+              Tell us your top 5 priorities, and we&apos;ll personalize the neighborhood score based on what matters most to your lifestyle.
             </p>
           </div>
 
@@ -154,8 +153,8 @@ function PersonalizeContent() {
               />
 
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">Strengths</h3>
-                <div className="space-y-2">
+                <h3 className="text-2xl font-bold text-text-primary mb-6">Neighborhood Strengths</h3>
+                <div className="space-y-3">
                   {result.strongestFactors.map((factor) => (
                     <StrengthCard key={factor} factor={factor} />
                   ))}
@@ -163,10 +162,10 @@ function PersonalizeContent() {
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">
-                  Trade-offs to Consider
+                <h3 className="text-2xl font-bold text-text-primary mb-6">
+                  Areas to Consider
                 </h3>
-                <div className="space-y-2">
+                <div className="space-y-3">
                   {result.weakestFactors.map((factor) => (
                     <TradeoffCard key={factor} factor={factor} />
                   ))}
@@ -184,8 +183,8 @@ function PersonalizeContent() {
               />
 
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">Strengths</h3>
-                <div className="space-y-2">
+                <h3 className="text-2xl font-bold text-text-primary mb-6">Neighborhood Strengths</h3>
+                <div className="space-y-3">
                   {result.strongestFactors.map((factor) => (
                     <StrengthCard key={factor} factor={factor} />
                   ))}
@@ -193,10 +192,10 @@ function PersonalizeContent() {
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">
-                  Trade-offs to Consider
+                <h3 className="text-2xl font-bold text-text-primary mb-6">
+                  Areas to Consider
                 </h3>
-                <div className="space-y-2">
+                <div className="space-y-3">
                   {result.weakestFactors.map((factor) => (
                     <TradeoffCard key={factor} factor={factor} />
                   ))}
@@ -209,15 +208,23 @@ function PersonalizeContent() {
                 error={error}
               />
 
-              <div className="flex gap-3">
+              <div className="flex gap-3 pt-6 border-t border-gray-200 dark:border-gray-800">
                 <Button onClick={handleReset} variant="outline" className="flex-1">
                   Adjust Priorities
                 </Button>
                 <Button
-                  onClick={() => router.push('/summary')}
+                  onClick={() => {
+                    const params = new URLSearchParams({
+                      neighborhoodId: neighborhoodId!,
+                      priorities: selectedPriorities.join(','),
+                      personalizedScore: result.personalizedScore.toString(),
+                      factorBreakdown: JSON.stringify(result.factorBreakdown),
+                    });
+                    router.push(`/summary?${params.toString()}`);
+                  }}
                   className="flex-1"
                 >
-                  Continue
+                  Full Analysis
                 </Button>
               </div>
             </div>

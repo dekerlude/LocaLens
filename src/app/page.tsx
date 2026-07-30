@@ -31,7 +31,7 @@ export default function Home() {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white to-gray-50 dark:from-gray-950 dark:to-gray-900">
+    <div className="min-h-screen bg-gradient-to-br from-primary via-primary to-secondary">
       <motion.div
         className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-32"
         variants={containerVariants}
@@ -40,13 +40,13 @@ export default function Home() {
       >
         {/* Hero Section */}
         <motion.div className="text-center mb-12 sm:mb-20" variants={itemVariants}>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4 sm:mb-6">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4 sm:mb-6 text-text-primary">
             Find Your Perfect
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">
+            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-primary to-primary-hover">
               Neighborhood
             </span>
           </h1>
-          <p className="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto mb-6 sm:mb-8 px-2">
+          <p className="text-base sm:text-lg md:text-xl text-text-secondary max-w-2xl mx-auto mb-6 sm:mb-8 px-2">
             AI-powered insights to help you discover neighborhoods that match your lifestyle and priorities.
           </p>
           <Button
@@ -70,10 +70,10 @@ export default function Home() {
             {/* Gradient border effect */}
             <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary to-primary-hover rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-xl -z-10" />
 
-            {/* Glass card */}
+            {/* Card */}
             <motion.div
-              className="relative h-full p-8 rounded-xl border border-border/50 bg-white/80 dark:bg-primary/20 backdrop-blur-xl shadow-sm hover:shadow-lg transition-shadow duration-300 overflow-hidden"
-              whileHover={{ background: "rgba(255,255,255,0.85)" }}
+              className="relative h-full p-8 rounded-xl border border-border/50 bg-primary/90 shadow-sm hover:shadow-lg transition-shadow duration-300 overflow-hidden"
+              whileHover={{ background: "rgba(250, 248, 243, 0.95)" }}
             >
               {/* Animated gradient background */}
               <motion.div
@@ -129,10 +129,10 @@ export default function Home() {
             {/* Gradient border effect */}
             <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary-hover to-primary rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-xl -z-10" />
 
-            {/* Glass card */}
+            {/* Card */}
             <motion.div
-              className="relative h-full p-8 rounded-xl border border-border/50 bg-white/80 dark:bg-primary/20 backdrop-blur-xl shadow-sm hover:shadow-lg transition-shadow duration-300 overflow-hidden"
-              whileHover={{ background: "rgba(255,255,255,0.85)" }}
+              className="relative h-full p-8 rounded-xl border border-border/50 bg-primary/90 shadow-sm hover:shadow-lg transition-shadow duration-300 overflow-hidden"
+              whileHover={{ background: "rgba(250, 248, 243, 0.95)" }}
             >
               {/* Animated gradient background */}
               <motion.div
@@ -189,10 +189,10 @@ export default function Home() {
             {/* Gradient border effect */}
             <div className="absolute inset-0 bg-gradient-to-r from-primary-hover via-primary to-primary-hover rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-xl -z-10" />
 
-            {/* Glass card */}
+            {/* Card */}
             <motion.div
-              className="relative h-full p-8 rounded-xl border border-border/50 bg-white/80 dark:bg-primary/20 backdrop-blur-xl shadow-sm hover:shadow-lg transition-shadow duration-300 overflow-hidden"
-              whileHover={{ background: "rgba(255,255,255,0.85)" }}
+              className="relative h-full p-8 rounded-xl border border-border/50 bg-primary/90 shadow-sm hover:shadow-lg transition-shadow duration-300 overflow-hidden"
+              whileHover={{ background: "rgba(250, 248, 243, 0.95)" }}
             >
               {/* Animated gradient background */}
               <motion.div
@@ -276,8 +276,8 @@ export default function Home() {
 
               {/* Main Card */}
               <motion.div
-                className="relative p-6 sm:p-8 md:p-12 rounded-2xl border border-border/50 bg-white/90 dark:bg-primary/20 backdrop-blur-xl shadow-lg hover:shadow-2xl transition-shadow duration-300 overflow-hidden"
-                whileHover={{ background: "rgba(255, 255, 255, 0.95)" }}
+                className="relative p-6 sm:p-8 md:p-12 rounded-2xl border border-border/50 bg-primary/95 shadow-lg hover:shadow-2xl transition-shadow duration-300 overflow-hidden"
+                whileHover={{ background: "rgba(250, 248, 243, 0.98)" }}
               >
                 {/* Animated background gradient */}
                 <motion.div
@@ -413,11 +413,11 @@ export default function Home() {
 
         {/* CTA Section */}
         <motion.div
-          className="text-center bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl p-12 text-white"
+          className="text-center bg-gradient-to-r from-primary to-primary-hover rounded-xl p-12"
           variants={itemVariants}
         >
-          <h2 className="text-3xl font-bold mb-4">Ready to find your neighborhood?</h2>
-          <p className="text-lg mb-8 text-blue-100">
+          <h2 className="text-3xl font-bold mb-4 text-text-primary">Ready to find your neighborhood?</h2>
+          <p className="text-lg mb-8 text-text-secondary">
             Start exploring in under 2 minutes.
           </p>
           <Button

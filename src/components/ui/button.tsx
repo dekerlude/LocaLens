@@ -4,24 +4,24 @@ import { motion } from "framer-motion"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-all duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 dark:focus-visible:ring-offset-primary-light",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-all duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-white hover:bg-primary-hover shadow-sm hover:shadow-md active:shadow-xs dark:bg-primary dark:hover:bg-primary-hover",
+          "bg-primary text-text-primary hover:bg-primary-hover shadow-sm hover:shadow-md active:shadow-xs",
         secondary:
-          "bg-gray-100 text-text-primary hover:bg-gray-200 shadow-xs hover:shadow-sm dark:bg-gray-700 dark:text-text-primary dark:hover:bg-gray-600",
+          "bg-secondary text-text-primary hover:bg-tertiary shadow-xs hover:shadow-sm",
         outline:
-          "border border-border bg-white text-text-primary hover:bg-gray-50 hover:border-gray-400 dark:border-border dark:bg-transparent dark:text-text-primary dark:hover:bg-gray-800",
+          "border border-border bg-primary text-text-primary hover:bg-secondary hover:border-primary-hover",
         ghost:
-          "text-text-primary hover:bg-gray-50 dark:text-text-primary dark:hover:bg-gray-800",
+          "text-text-primary hover:bg-secondary/50",
         danger:
-          "bg-danger text-white hover:bg-danger-active shadow-sm hover:shadow-md dark:bg-danger dark:hover:bg-red-600",
+          "bg-danger text-text-primary hover:bg-danger-active shadow-sm hover:shadow-md",
         success:
-          "bg-success text-white hover:bg-success-active shadow-sm hover:shadow-md dark:bg-success dark:hover:bg-green-600",
+          "bg-success text-text-primary hover:bg-success-active shadow-sm hover:shadow-md",
         "gradient-primary":
-          "bg-gradient-primary text-white shadow-md hover:shadow-lg dark:shadow-lg",
+          "bg-gradient-primary text-text-primary shadow-md hover:shadow-lg",
       },
       size: {
         xs: "h-8 px-3 text-xs",

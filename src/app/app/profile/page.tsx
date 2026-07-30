@@ -7,20 +7,19 @@ import { ArrowLeft, User } from "lucide-react";
 import { SavedNeighborhoods } from "@/components/profile/SavedNeighborhoods";
 import { SearchHistory } from "@/components/profile/SearchHistory";
 import { PreferencesSettings } from "@/components/profile/PreferencesSettings";
-import { ThemeSettings } from "@/components/profile/ThemeSettings";
 import { AccountSettings } from "@/components/profile/AccountSettings";
 
 export default function ProfilePage() {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-gray-50 dark:from-gray-950 dark:to-gray-900">
+    <div className="min-h-screen bg-gradient-to-b from-primary via-secondary to-tertiary">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="border-b border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-gray-950/80 backdrop-blur-lg sticky top-0 z-40 shadow-sm"
+        className="border-b border-border/30 bg-primary/90 sticky top-0 z-40 shadow-sm"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between mb-6">
@@ -44,7 +43,7 @@ export default function ProfilePage() {
             className="flex items-center gap-4"
           >
             <motion.div
-              className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-600 to-blue-500 flex items-center justify-center shadow-lg"
+              className="w-14 h-14 rounded-full bg-gradient-to-br from-primary to-primary-hover flex items-center justify-center shadow-lg"
               whileHover={{ scale: 1.05 }}
               animate={{ y: [0, -2, 0] }}
               transition={{ duration: 3, repeat: Infinity }}
@@ -52,10 +51,10 @@ export default function ProfilePage() {
               <User className="w-7 h-7 text-white" />
             </motion.div>
             <div>
-              <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white">
+              <h1 className="text-3xl sm:text-4xl font-bold text-text-primary">
                 Profile
               </h1>
-              <p className="text-gray-600 dark:text-gray-400">
+              <p className="text-text-secondary">
                 Manage your account, preferences, and settings
               </p>
             </div>
@@ -76,7 +75,7 @@ export default function ProfilePage() {
         </section>
 
         <motion.div
-          className="h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent dark:via-gray-800"
+          className="h-px bg-gradient-to-r from-transparent via-border/50 to-transparent"
           initial={{ scaleX: 0 }}
           whileInView={{ scaleX: 1 }}
           transition={{ duration: 0.6 }}
@@ -88,19 +87,7 @@ export default function ProfilePage() {
         </section>
 
         <motion.div
-          className="h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent dark:via-gray-800"
-          initial={{ scaleX: 0 }}
-          whileInView={{ scaleX: 1 }}
-          transition={{ duration: 0.6 }}
-        />
-
-        {/* Theme */}
-        <section>
-          <ThemeSettings />
-        </section>
-
-        <motion.div
-          className="h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent dark:via-gray-800"
+          className="h-px bg-gradient-to-r from-transparent via-border/50 to-transparent"
           initial={{ scaleX: 0 }}
           whileInView={{ scaleX: 1 }}
           transition={{ duration: 0.6 }}
@@ -112,7 +99,7 @@ export default function ProfilePage() {
         </section>
 
         <motion.div
-          className="h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent dark:via-gray-800"
+          className="h-px bg-gradient-to-r from-transparent via-border/50 to-transparent"
           initial={{ scaleX: 0 }}
           whileInView={{ scaleX: 1 }}
           transition={{ duration: 0.6 }}

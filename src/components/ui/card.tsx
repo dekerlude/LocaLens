@@ -11,11 +11,11 @@ const Card = React.forwardRef<
 
   const variants = {
     default:
-      "border-border bg-primary shadow-sm hover:shadow-md dark:border-border dark:bg-primary",
+      "border-border bg-primary shadow-sm hover:shadow-md",
     glass:
-      "border-glass-border bg-glass/80 backdrop-blur-glass shadow-sm hover:shadow-md dark:border-glass-border dark:bg-glass/60",
+      "border-border bg-primary shadow-sm hover:shadow-md",
     elevated:
-      "border-border bg-primary shadow-md hover:shadow-lg dark:border-border dark:bg-primary",
+      "border-border bg-primary shadow-md hover:shadow-lg",
   }
 
   return (
@@ -61,7 +61,7 @@ const CardDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn("text-sm text-text-secondary dark:text-text-secondary", className)}
+    className={cn("text-sm text-text-secondary", className)}
     {...props}
   />
 ))

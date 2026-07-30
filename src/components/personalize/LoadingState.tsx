@@ -1,30 +1,42 @@
 'use client'
 
+import { motion } from 'framer-motion'
+import { Skeleton } from '@/components/ui/skeleton'
+import { AmbientBackground } from '@/components/common/AmbientBackground'
+
 export default function LoadingState() {
   return (
-    <div className="min-h-screen bg-white">
-      <div className="container mx-auto px-4 py-16">
-        <div className="max-w-2xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gradient-to-b from-primary via-secondary to-tertiary relative overflow-hidden">
+      <AmbientBackground />
+
+      <div className="container mx-auto px-4 py-16 relative z-10">
+        <div className="max-w-2xl mx-auto space-y-8">
           {/* Header skeleton */}
-          <div className="h-8 bg-gray-200 rounded-lg w-64 animate-pulse" />
-          <div className="h-4 bg-gray-100 rounded-lg w-96 animate-pulse" />
+          <motion.div
+            className="space-y-4"
+            animate={{ opacity: [0.5, 1, 0.5] }}
+            transition={{ duration: 2, repeat: Infinity }}
+          >
+            <Skeleton className="h-10 w-3/4 mx-auto" />
+            <Skeleton className="h-5 w-full max-w-xl mx-auto" />
+          </motion.div>
 
           {/* Factors skeleton */}
-          <div className="space-y-3 mt-8">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="grid grid-cols-2 gap-3">
-                {[...Array(2)].map((_, j) => (
-                  <div
-                    key={j}
-                    className="h-16 bg-gray-100 rounded-lg animate-pulse"
-                  />
-                ))}
-              </div>
+          <div className="space-y-3 mt-12">
+            {[...Array(5)].map((_, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: i * 0.1 }}
+              >
+                <Skeleton className="h-14 w-full" />
+              </motion.div>
             ))}
           </div>
 
           {/* Button skeleton */}
-          <div className="h-12 bg-gray-200 rounded-lg w-full animate-pulse mt-8" />
+          <Skeleton className="h-12 w-full mt-8" />
         </div>
       </div>
     </div>

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { getScoreColorHex, getScoreLabel } from "@/lib/scoreUtils";
 
 interface ScoreCircleProps {
   score: number;
@@ -16,20 +17,6 @@ const SIZES = {
   large: 280,
 };
 
-function getScoreColor(score: number): string {
-  if (score >= 80) return "#10b981";
-  if (score >= 60) return "#f59e0b";
-  if (score >= 40) return "#f97316";
-  return "#ef4444";
-}
-
-function getScoreLabel(score: number): string {
-  if (score >= 80) return "Excellent";
-  if (score >= 60) return "Good";
-  if (score >= 40) return "Fair";
-  return "Poor";
-}
-
 export function ScoreCircle({
   score,
   size = "large",
@@ -39,7 +26,7 @@ export function ScoreCircle({
   const radius = diameter / 2;
   const circumference = 2 * Math.PI * (radius - 8);
   const strokeDashoffset = circumference * (1 - score / 100);
-  const color = getScoreColor(score);
+  const color = getScoreColorHex(score);
   const label = getScoreLabel(score);
 
   const prefersReducedMotion = useReducedMotion();
