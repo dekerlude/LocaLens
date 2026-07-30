@@ -1,41 +1,89 @@
+import logging
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from backend.routes import personalize, summary
 from backend.maps import router as maps_router
+from backend.providers.provider_registry import get_provider_registry
+from backend.config import (
+    APP_TITLE,
+    APP_DESCRIPTION,
+    APP_VERSION,
+    LOG_LEVEL,
+    CORS_ORIGINS,
+    log_configuration
+)
+
+# Load environment variables from .env file
+load_dotenv()
+
+# Configure logging
+logging.basicConfig(
+    level=getattr(logging, LOG_LEVEL, logging.INFO),
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
-    print("LocalLens backend starting...")
+    logger.info("=" * 60)
+    logger.info("LocalLens Backend Startup")
+    logger.info("=" * 60)
+
+    log_configuration()
+
+    try:
+        logger.info("Initializing provider registry...")
+        registry = get_provider_registry()
+        logger.info(f"✓ Provider registry initialized with {len(registry.providers)} providers")
+
+        health = registry.get_provider_health()
+        for provider_name, available in health.items():
+            status = "✓" if available else "✗"
+            logger.info(f"  {status} {provider_name}")
+    except Exception as e:
+        logger.error(f"Provider initialization failed: {e}", exc_info=True)
+
+    logger.info("LocalLens backend ready!")
+    logger.info("=" * 60)
+
     yield
+
     # Shutdown
-    print("LocalLens backend shutting down...")
+    logger.info("LocalLens backend shutting down...")
+
 
 app = FastAPI(
-    title="LocalLens API",
-    description="AI-powered neighborhood score API",
-    version="0.1.0",
+    title=APP_TITLE,
+    description=APP_DESCRIPTION,
+    version=APP_VERSION,
     lifespan=lifespan,
 )
 
 # Configure CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=CORS_ORIGINS + ["*"],  # Include wildcard for development
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 # Register routes
-app.include_router(maps_router)
-app.include_router(personalize.router)
-app.include_router(summary.router)
+logger.info("Registering routers...")
+app.include_router(maps_router, tags=["maps"])
+app.include_router(personalize.router, tags=["personalization"])
+app.include_router(summary.router, tags=["summary"])
+
 
 @app.get("/health")
 async def health_check():
+    """Health check endpoint"""
     return {"status": "ok"}
+
 
 if __name__ == "__main__":
     import uvicorn

@@ -1,5 +1,7 @@
-"""Mock scoring algorithm for neighborhoods."""
+"""Scoring algorithm for neighborhoods using stored data."""
 
+import json
+from pathlib import Path
 from .models import MetricScore
 
 
@@ -21,13 +23,28 @@ METRIC_DESCRIPTIONS = {
     "Infrastructure": "Roads, utilities, and public services",
 }
 
+DATA_FILE = Path(__file__).parent / "data" / "neighborhoods.json"
+
+
+def load_neighborhood_data(neighborhood_id: int) -> dict | None:
+    """Load neighborhood data from JSON file."""
+    try:
+        with open(DATA_FILE, "r") as f:
+            data = json.load(f)
+        for neighborhood in data["neighborhoods"]:
+            if neighborhood["id"] == neighborhood_id:
+                return neighborhood
+    except Exception:
+        pass
+    return None
+
 
 def calculate_neighborhood_score(neighborhood_id: int) -> tuple[int, list[MetricScore]]:
     """
-    Calculate mock scores for a neighborhood.
+    Calculate scores for a neighborhood using stored data.
 
     Args:
-        neighborhood_id: The neighborhood ID (used for deterministic scoring)
+        neighborhood_id: The neighborhood ID
 
     Returns:
         Tuple of (overall_score, list of MetricScore objects)
@@ -35,12 +52,20 @@ def calculate_neighborhood_score(neighborhood_id: int) -> tuple[int, list[Metric
     metric_scores = []
     scores = []
 
-    for idx, metric_name in enumerate(METRICS):
-        # Deterministic but varied: each neighborhood/metric combo gets consistent score
-        base = (neighborhood_id * 13 + idx * 7) % 100
-        # Add slight variance based on metric and neighborhood
-        variance = ((neighborhood_id + idx) * 11) % 20 - 10
-        score = max(0, min(100, base + variance))
+    # Load stored data first
+    neighborhood_data = load_neighborhood_data(neighborhood_id)
+
+    for metric_name in METRICS:
+        # Use stored score if available, otherwise calculate from metric data
+        metric_key = metric_name.lower()
+        if neighborhood_data and metric_key in neighborhood_data:
+            score = neighborhood_data[metric_key]
+        else:
+            # Fallback: generate deterministic score
+            idx = METRICS.index(metric_name)
+            base = (neighborhood_id * 13 + idx * 7) % 100
+            variance = ((neighborhood_id + idx) * 11) % 20 - 10
+            score = max(0, min(100, base + variance))
 
         metric_scores.append(
             MetricScore(
@@ -51,7 +76,10 @@ def calculate_neighborhood_score(neighborhood_id: int) -> tuple[int, list[Metric
         )
         scores.append(score)
 
-    # Overall score is average of all metrics
-    overall_score = round(sum(scores) / len(scores))
+    # Use stored overall_score if available, otherwise calculate average
+    if neighborhood_data and "overall_score" in neighborhood_data:
+        overall_score = neighborhood_data["overall_score"]
+    else:
+        overall_score = round(sum(scores) / len(scores))
 
     return overall_score, metric_scores

@@ -1,19 +1,25 @@
+import json
+import logging
+from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from backend.schemas.neighborhood import PersonalizationRequest, PersonalizedScoreResponse
-from backend.services.personalization import personalize_neighborhood_score
-from sqlalchemy.orm import Session
-from fastapi import Depends
-from backend.database.connection import get_db
-from backend.database.models import Neighborhood, Score
+from backend.services.scoring import calculate_personalized_score
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/personalize", tags=["personalize"])
+
+# Load neighborhoods data
+DATA_FILE = Path(__file__).parent.parent / "maps" / "data" / "neighborhoods.json"
+
+
+def load_neighborhoods() -> dict:
+    """Load neighborhoods from JSON file."""
+    with open(DATA_FILE, "r") as f:
+        return json.load(f)
 
 
 @router.post("", response_model=PersonalizedScoreResponse)
-async def personalize_score(
-    request: PersonalizationRequest,
-    db: Session = Depends(get_db),
-):
+async def personalize_score(request: PersonalizationRequest):
     """
     Calculate personalized neighborhood score based on user's priorities.
 
@@ -23,43 +29,57 @@ async def personalize_score(
     - strongest 3 factors
     - weakest 3 factors
     """
-    # Fetch neighborhood from database
-    neighborhood = db.query(Neighborhood).filter(
-        Neighborhood.id == request.neighborhood_id
-    ).first()
+    try:
+        # Validate exactly 5 unique priorities
+        if len(request.priorities) != 5:
+            raise HTTPException(
+                status_code=400,
+                detail="Exactly 5 priorities must be selected"
+            )
 
-    if not neighborhood:
-        raise HTTPException(status_code=404, detail="Neighborhood not found")
+        if len(set(request.priorities)) != 5:
+            raise HTTPException(
+                status_code=400,
+                detail="Priorities must be unique"
+            )
 
-    # Fetch neighborhood scores
-    scores = db.query(Score).filter(
-        Score.neighborhood_id == request.neighborhood_id
-    ).first()
+        # Load neighborhood data
+        data = load_neighborhoods()
+        neighborhood = None
+        for n in data["neighborhoods"]:
+            if n["id"] == request.neighborhood_id:
+                neighborhood = n
+                break
 
-    if not scores:
-        raise HTTPException(status_code=404, detail="Neighborhood scores not found")
+        if not neighborhood:
+            logger.warning(f"Neighborhood not found: {request.neighborhood_id}")
+            raise HTTPException(status_code=404, detail="Neighborhood not found")
 
-    # Map database scores to metrics
-    # TODO: Add missing fields to Score model (amenities_score, affordability_score, nightlife_score)
-    neighborhood_metrics = {
-        'safety': scores.safety_score,
-        'environment': scores.environment_score or 50,
-        'transport': scores.connectivity_score,
-        'amenities': getattr(scores, 'amenities_score', None) or 50,
-        'schools': scores.education_score,
-        'healthcare': scores.healthcare_score,
-        'affordability': getattr(scores, 'affordability_score', None) or 50,
-        'nightlife': getattr(scores, 'nightlife_score', None) or 50,
-        'parks': scores.environment_score or 50,
-        'traffic': 100 - scores.connectivity_score,  # Inverse of connectivity
-    }
+        # Map 6 database metrics to 10 priority factors
+        neighborhood_metrics = {
+            'safety': neighborhood.get('safety', 50),
+            'environment': neighborhood.get('environment', 50),
+            'transport': neighborhood.get('connectivity', 50),
+            'amenities': neighborhood.get('infrastructure', 50),  # Base amenities on infrastructure
+            'schools': neighborhood.get('education', 50),
+            'healthcare': neighborhood.get('healthcare', 50),
+            'affordability': 50,  # Not in database, default to 50
+            'nightlife': 50,  # Not in database, default to 50
+            'parks': neighborhood.get('environment', 50),  # Base on environment
+            'traffic': 100 - neighborhood.get('connectivity', 50),  # Inverse of connectivity
+        }
 
-    # Calculate personalized score
-    result = await personalize_neighborhood_score(neighborhood_metrics, request.priorities)
+        # Calculate personalized score
+        result = calculate_personalized_score(neighborhood_metrics, request.priorities)
 
-    return PersonalizedScoreResponse(
-        personalizedScore=result['personalizedScore'],
-        factorBreakdown=result['factorBreakdown'],
-        strongestFactors=result['strongestFactors'],
-        weakestFactors=result['weakestFactors'],
-    )
+        return PersonalizedScoreResponse(
+            personalizedScore=result['personalizedScore'],
+            factorBreakdown=result['factorBreakdown'],
+            strongestFactors=result['strongestFactors'],
+            weakestFactors=result['weakestFactors'],
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Personalization error: {str(e)}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Failed to calculate personalized score")

@@ -1,14 +1,16 @@
 from pydantic import BaseModel, Field
+from typing import Optional, Union
 
 
 class NeighborhoodBasic(BaseModel):
     """A neighborhood in search results."""
-    id: int
+    id: Union[int, str]  # Support both int (legacy) and str (provider-prefixed)
     name: str
     city: str
     state: str
     latitude: float
     longitude: float
+    formatted_address: Optional[str] = None  # New field for full address
 
 
 class SearchResponse(BaseModel):
