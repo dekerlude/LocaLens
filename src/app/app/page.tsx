@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { apiClient } from "@/lib/api";
 import { SearchResponse, NeighborhoodBasic } from "@/types/api";
 import { Search, MapPin, ChevronRight, Loader2 } from "lucide-react";
+import { GoogleMapView } from "@/components/map/GoogleMapView";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -48,6 +49,7 @@ export default function AppHome() {
     setIsLoading(true);
     setError(null);
     setShowSuggestions(true);
+    setShowMap(true);
 
     try {
       const response = await apiClient.get<SearchResponse>("/api/maps/search", {
@@ -66,8 +68,21 @@ export default function AppHome() {
     }
   };
 
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [showMap, setShowMap] = useState(true);
+
   const handleSelect = (id: number) => {
     router.push(`/app/neighborhood/${id}`);
+  };
+
+  const handleMapSelect = (id: number) => {
+    setSelectedId(id);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && searchResults.length > 0) {
+      setShowSuggestions(false);
+    }
   };
 
   return (
@@ -148,6 +163,7 @@ export default function AppHome() {
               value={query}
               onChange={(e) => handleSearch(e.target.value)}
               onFocus={() => query && setShowSuggestions(true)}
+              onKeyDown={handleKeyDown}
               className="w-full pl-12 pr-4 py-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
             />
             {isLoading && (
@@ -193,16 +209,47 @@ export default function AppHome() {
                   </div>
                 </motion.button>
               ))}
+              <button
+                onClick={() => setShowSuggestions(false)}
+                className="w-full text-center px-4 py-3 text-sm text-blue-600 dark:text-blue-400 font-medium hover:bg-gray-100 dark:hover:bg-gray-700 rounded-b-lg transition-colors"
+              >
+                View all results on map
+              </button>
             </motion.div>
           )}
         </motion.div>
 
-        {/* Results Section */}
-        {searchResults.length > 0 && !showSuggestions && (
+        {/* Map + Results Section */}
+        {searchResults.length > 0 && (
           <motion.div className="space-y-6" variants={containerVariants}>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-              Search Results for &quot;{query}&quot;
-            </h2>
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                Search Results for &quot;{query}&quot;
+              </h2>
+              <button
+                onClick={() => setShowMap(!showMap)}
+                className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+              >
+                {showMap ? 'Hide Map' : 'Show Map'}
+              </button>
+            </div>
+
+            {showMap && (
+              <motion.div
+                className="w-full rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 shadow-sm"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                transition={{ duration: 0.3 }}
+              >
+                <GoogleMapView
+                  results={searchResults}
+                  selectedId={selectedId}
+                  onSelect={handleMapSelect}
+                  height="400px"
+                />
+              </motion.div>
+            )}
+
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {searchResults.map((neighborhood, index) => (
                 <motion.div
@@ -213,7 +260,10 @@ export default function AppHome() {
                 >
                   <Card
                     onClick={() => handleSelect(neighborhood.id)}
-                    className="cursor-pointer p-6 hover:shadow-lg transition-shadow h-full bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                    onMouseEnter={() => setSelectedId(neighborhood.id)}
+                    className={`cursor-pointer p-6 hover:shadow-lg transition-shadow h-full bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 ${
+                      selectedId === neighborhood.id ? 'ring-2 ring-blue-500' : ''
+                    }`}
                   >
                     <div className="flex items-start justify-between mb-4">
                       <div>
@@ -229,7 +279,7 @@ export default function AppHome() {
                     </div>
                     <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
                       <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Coordinates: {neighborhood.latitude.toFixed(4)}, {neighborhood.longitude.toFixed(4)}
+                        {neighborhood.latitude.toFixed(4)}, {neighborhood.longitude.toFixed(4)}
                       </p>
                     </div>
                   </Card>
@@ -239,7 +289,7 @@ export default function AppHome() {
           </motion.div>
         )}
 
-        {/* No results state */}
+        {/* No results / empty state */}
         {!isLoading && !error && searchResults.length === 0 && !showSuggestions && query === "" && (
           <motion.div
             className="text-center text-gray-600 dark:text-gray-400"

@@ -30,32 +30,45 @@ def _load_mock_neighborhoods() -> dict:
         return {"neighborhoods": []}
 
 
-def geocode_neighborhood(name: str, city: str) -> Optional[Tuple[float, float]]:
-    """
-    Geocode neighborhood using Nominatim API.
-    Returns (latitude, longitude) or None if failed.
-    """
+def _nominatim_geocode(query: str) -> Optional[Tuple[float, float]]:
+    """Try to geocode a single query string via Nominatim."""
     try:
-        query = f"{name}, {city}, India"
-        params = urllib.parse.urlencode({"q": query, "format": "json"})
+        params = urllib.parse.urlencode({"q": query, "format": "json", "limit": 1})
         url = f"https://nominatim.openstreetmap.org/search?{params}"
-
         req = urllib_request.Request(url, headers={"User-Agent": "LocalLens/1.0"})
         with urllib_request.urlopen(req, timeout=5) as response:
             data = json.loads(response.read().decode())
-
         if data:
-            first_result = data[0]
-            lat = float(first_result["lat"])
-            lon = float(first_result["lon"])
-            logger.info(f"Geocoded {name}, {city} to ({lat}, {lon})")
+            lat = float(data[0]["lat"])
+            lon = float(data[0]["lon"])
             return (lat, lon)
-        else:
-            logger.warning(f"No geocoding results for {name}, {city}")
-            return None
-    except (URLError, HTTPError, ValueError, KeyError, OSError) as e:
-        logger.warning(f"Geocoding failed for {name}, {city}: {e}")
+    except Exception:
         return None
+    return None
+
+
+def geocode_neighborhood(name: str, city: str, state: str = "") -> Optional[Tuple[float, float]]:
+    """
+    Geocode neighborhood using Nominatim API.
+    Tries multiple query formats for best results.
+    Returns (latitude, longitude) or None if failed.
+    """
+    short_name = name.replace(f"{city} ", "").replace(f", {city}", "").strip()
+    queries = [
+        f"{short_name}, {city}, {state}, India",
+        f"{short_name}, {city}, India",
+        f"{city}, {short_name}, India",
+        f"{name}, {city}, {state}, India",
+        f"{name}, {city}, India",
+    ]
+    for q in queries:
+        result = _nominatim_geocode(q)
+        if result:
+            logger.info(f"Geocoded '{q}' to ({result[0]}, {result[1]})")
+            return result
+
+    logger.warning(f"No geocoding results for {name}, {city}")
+    return None
 
 
 def fetch_nearby_places(
@@ -196,7 +209,7 @@ def get_live_neighborhood_data(
 
     try:
         # Step 1: Geocode
-        coords = geocode_neighborhood(name, city)
+        coords = geocode_neighborhood(name, city, state)
         if not coords:
             logger.warning(
                 f"Could not geocode {name}, {city}. Falling back to mock data."

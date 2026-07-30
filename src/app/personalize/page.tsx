@@ -214,7 +214,14 @@ function PersonalizeContent() {
                   Adjust Priorities
                 </Button>
                 <Button
-                  onClick={() => router.push('/summary')}
+                  onClick={() => {
+                    sessionStorage.setItem('personalizeResult', JSON.stringify({
+                      result,
+                      priorities: selectedPriorities,
+                      aiSummary,
+                    }))
+                    router.push('/summary')
+                  }}
                   className="flex-1"
                 >
                   Continue

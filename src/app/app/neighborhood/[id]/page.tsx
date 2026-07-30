@@ -8,6 +8,7 @@ import { NeighborhoodResponse } from "@/types/api";
 import { Loader2, ChevronLeft, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { GoogleMapView } from "@/components/map/GoogleMapView";
 
 export default function NeighborhoodPage() {
   const router = useRouter();
@@ -75,7 +76,7 @@ export default function NeighborhoodPage() {
   }
 
   const handlePersonalize = () => {
-    router.push(`/app/personalize?neighborhoodId=${neighborhoodId}`);
+    router.push(`/personalize?neighborhoodId=${neighborhoodId}`);
   };
 
   return (
@@ -220,6 +221,32 @@ export default function NeighborhoodPage() {
           >
             Personalize My Score
           </Button>
+        </motion.div>
+
+        {/* Map */}
+        <motion.div
+          className="mb-12"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.5 }}
+        >
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
+            Location
+          </h2>
+          <div className="w-full rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 shadow-sm">
+            <GoogleMapView
+              results={[{
+                id: neighborhood.id,
+                name: neighborhood.name,
+                city: neighborhood.city,
+                state: neighborhood.state,
+                latitude: neighborhood.latitude,
+                longitude: neighborhood.longitude,
+              }]}
+              selectedId={neighborhood.id}
+              height="400px"
+            />
+          </div>
         </motion.div>
       </motion.div>
     </div>

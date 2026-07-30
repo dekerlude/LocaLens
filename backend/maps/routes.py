@@ -49,7 +49,6 @@ def search_neighborhoods(q: str = Query(..., min_length=1), live: bool = Query(F
             live_results = search_live(q)
             matches = [NeighborhoodBasic(**r) for r in live_results]
         except Exception as e:
-            # Log but don't crash — just return local results
             import logging
             logger = logging.getLogger(__name__)
             logger.error(f"Live search error for '{q}': {e}")

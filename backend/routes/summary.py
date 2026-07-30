@@ -1,52 +1,42 @@
-from fastapi import APIRouter, HTTPException, Depends
+import json
+from pathlib import Path
+from fastapi import APIRouter, HTTPException
 from backend.schemas.neighborhood import AISummaryRequest, AISummaryResponse
 from backend.services.personalization import generate_personalization_insight
-from sqlalchemy.orm import Session
-from backend.database.connection import get_db
-from backend.database.models import Neighborhood
 
 router = APIRouter(prefix="/summary", tags=["summary"])
 
+DATA_FILE = Path(__file__).parent.parent / "maps" / "data" / "neighborhoods.json"
+
+def load_neighborhoods() -> dict:
+    with open(DATA_FILE, "r") as f:
+        return json.load(f)
+
 
 @router.post("", response_model=AISummaryResponse)
-async def generate_summary(
-    request: AISummaryRequest,
-    db: Session = Depends(get_db),
-):
-    """
-    Generate AI insight for a personalized neighborhood score.
+async def generate_summary(request: AISummaryRequest):
+    data = load_neighborhoods()
 
-    Takes personalized score data and generates a 150-200 word explanation of:
-    - Why the personalized score resulted from the priorities
-    - Which priorities influenced the score most
-    - Important trade-offs
-    - Who this neighborhood is best suited for
-    - Practical observations
-    """
-    # Fetch neighborhood
-    neighborhood = db.query(Neighborhood).filter(
-        Neighborhood.id == request.neighborhood_id
-    ).first()
+    neighborhood_name = None
+    for n in data["neighborhoods"]:
+        if n["id"] == request.neighborhood_id:
+            neighborhood_name = n["name"]
+            break
 
-    if not neighborhood:
+    if not neighborhood_name:
         raise HTTPException(status_code=404, detail="Neighborhood not found")
 
-    # Validate factor breakdown
     if not request.factorBreakdown:
-        raise HTTPException(
-            status_code=400, detail="Factor breakdown data required"
-        )
+        raise HTTPException(status_code=400, detail="Factor breakdown data required")
 
-    # Get strongest and weakest factors from factor breakdown
     sorted_factors = sorted(
         request.factorBreakdown.items(), key=lambda x: x[1], reverse=True
     )
     strongest_factors = [f[0] for f in sorted_factors[:3]]
     weakest_factors = [f[0] for f in sorted_factors[-3:]]
 
-    # Generate AI insight
     insight = await generate_personalization_insight(
-        neighborhood_name=neighborhood.name,
+        neighborhood_name=neighborhood_name,
         personalized_score=request.personalizedScore,
         priorities=request.priorities,
         factor_breakdown=request.factorBreakdown,

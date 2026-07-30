@@ -6,7 +6,13 @@ or invents any score or statistic.
 import os
 from openai import AsyncOpenAI
 
-client = AsyncOpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+_client = None
+
+def get_client() -> AsyncOpenAI:
+    global _client
+    if _client is None:
+        _client = AsyncOpenAI(api_key=os.getenv("OPENAI_API_KEY", "sk-placeholder"))
+    return _client
 
 async def generate_personalized_insight(
     neighborhood_name: str,
@@ -80,7 +86,7 @@ IMPORTANT CONSTRAINTS - YOU MUST FOLLOW THESE STRICTLY:
 """
 
     try:
-        response = await client.chat.completions.create(
+        response = await get_client().chat.completions.create(
             model="gpt-3.5-turbo",
             messages=[
                 {
@@ -120,7 +126,7 @@ async def generate_neighborhood_summary(
     """
 
     try:
-        response = await client.chat.completions.create(
+        response = await get_client().chat.completions.create(
             model="gpt-3.5-turbo",
             messages=[
                 {"role": "system", "content": "You are a helpful neighborhood analyst."},
