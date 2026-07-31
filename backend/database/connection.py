@@ -23,8 +23,11 @@ try:
 except Exception as e:
     logger.warning(f"PostgreSQL connection failed ({e}). Falling back to SQLite...")
     # SQLite fallback
-    sqlite_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "locallens.db")
-    sqlite_path = sqlite_path.replace("\\", "/")
+    if os.getenv("VERCEL"):
+        sqlite_path = "/tmp/locallens.db"
+    else:
+        sqlite_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "locallens.db")
+        sqlite_path = sqlite_path.replace("\\", "/")
     DATABASE_URL = f"sqlite:///{sqlite_path}"
     engine = create_engine(
         DATABASE_URL,

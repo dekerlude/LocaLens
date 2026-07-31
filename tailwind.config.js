@@ -81,9 +81,15 @@ const config = {
       },
       backgroundColor: {
         primary: "var(--color-bg-primary)",
+        "bg-primary": "var(--color-bg-primary)",
         secondary: "var(--color-bg-secondary)",
         tertiary: "var(--color-bg-tertiary)",
         quaternary: "var(--color-bg-quaternary)",
+        forest: "#01472e",
+        cream: "#fefae0",
+        olive: "#e9edc9",
+        sage: "#ccd5ae",
+        moss: "#a3b18a",
         glass: "var(--glass-bg)",
       },
       textColor: {

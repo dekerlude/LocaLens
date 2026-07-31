@@ -1,4 +1,7 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 
+  (typeof window !== 'undefined' && window.location.hostname !== 'localhost'
+    ? '/api/backend'
+    : 'http://localhost:8000')
 
 type FetchOptions = RequestInit & {
   params?: Record<string, string | number | boolean | undefined>;
@@ -14,7 +17,13 @@ class ApiClient {
   private async request<T = any>(endpoint: string, options: FetchOptions = {}): Promise<{ data: T }> {
     const { params, headers, ...customConfig } = options;
     
-    const url = new URL(`${this.baseURL}${endpoint}`);
+    // Support relative base URLs by resolving them against the current host
+    const base = typeof window !== 'undefined' 
+      ? window.location.origin 
+      : process.env.NEXT_PUBLIC_VERCEL_URL 
+        ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}` 
+        : 'http://localhost:3000';
+    const url = new URL(`${this.baseURL}${endpoint}`, base);
     if (params) {
       Object.entries(params).forEach(([key, value]) => {
         if (value !== undefined) {

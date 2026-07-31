@@ -16,7 +16,7 @@ import { SearchResponse, NeighborhoodBasic, NeighborhoodResponse } from "@/types
 import { Search, Loader2 } from "lucide-react";
 
 interface NeighborhoodComparisonData {
-  id: number;
+  id: number | string;
   name: string;
   overall_score: number;
   population: number;
@@ -121,7 +121,7 @@ export default function ComparePage() {
       }
       try {
         const response = await apiClient.get<SearchResponse>("/api/maps/search", {
-          params: { q },
+          params: { q, city: "Chandigarh", live: false },
         });
         setSuggestions1(response.data.results);
       } catch (err) {
@@ -135,7 +135,7 @@ export default function ComparePage() {
       }
       try {
         const response = await apiClient.get<SearchResponse>("/api/maps/search", {
-          params: { q },
+          params: { q, city: "Chandigarh", live: false },
         });
         setSuggestions2(response.data.results);
       } catch (err) {

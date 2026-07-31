@@ -83,7 +83,7 @@ def search_neighborhoods(
     city: Optional[str] = Query(None, description="Filter to city"),
     state: Optional[str] = Query(None, description="Filter to state"),
     limit: int = Query(10, ge=1, le=20, description="Max results (default 10)"),
-    live: bool = Query(True, description="Use live provider data (default true)")
+    live: bool = Query(False, description="Use live provider data (default false)")
 ):
     """
     Search for neighborhoods nationwide or in specific locations.
@@ -200,7 +200,7 @@ def search_neighborhoods(
 
 
 @router.get("/neighborhood/{neighborhood_id}")
-def get_neighborhood(neighborhood_id: str, live: bool = Query(True)):
+def get_neighborhood(neighborhood_id: str, live: bool = Query(False)):
     """
     Get detailed neighborhood data with scores.
 
@@ -303,6 +303,121 @@ def get_neighborhood(neighborhood_id: str, live: bool = Query(True)):
             logger.warning(f"Neighborhood not found: {neighborhood_id}")
             raise HTTPException(status_code=404, detail="Neighborhood not found")
 
+        # Enrich if Chandigarh neighborhood
+        if neighborhood_info and neighborhood_info.get("city", "").lower() == "chandigarh":
+            import re
+            name = neighborhood_info.get("name")
+            
+            # 1. Population Provider
+            try:
+                from backend.providers.chandigarh.population_provider import PopulationProvider
+                pop_prov = PopulationProvider()
+                pop_details = pop_prov.get_population_details(name)
+                if pop_details:
+                    neighborhood_info["population"] = pop_details.population
+                    neighborhood_info["population_status"] = pop_details.population_status
+                    neighborhood_info["area_sqkm"] = pop_details.area_sqkm
+                    neighborhood_info["density"] = pop_details.density
+                    neighborhood_info["households"] = pop_details.households
+                    neighborhood_info["ward"] = pop_details.ward
+                    neighborhood_info["admin_region"] = pop_details.admin_region
+                    if pop_details.area_sqkm:
+                        neighborhood_info["area_sqmi"] = pop_details.area_sqkm * 0.3861
+            except Exception as e:
+                logger.warning(f"Failed to enrich population for {name}: {e}")
+
+            # 2. News Provider
+            try:
+                from backend.providers.chandigarh.news_provider import NewsProvider
+                news_prov = NewsProvider()
+                articles = news_prov.get_latest_news(limit=5)
+                neighborhood_info["news"] = [art.dict() for art in articles]
+            except Exception as e:
+                logger.warning(f"Failed to enrich news for {name}: {e}")
+
+            # 3. Maps Provider
+            try:
+                from backend.providers.chandigarh.maps_provider import MapsProvider
+                maps_prov = MapsProvider()
+                map_details = maps_prov.get_map_details(
+                    neighborhood_info["latitude"],
+                    neighborhood_info["longitude"],
+                    name
+                )
+                neighborhood_info["map_details"] = map_details
+            except Exception as e:
+                logger.warning(f"Failed to enrich map details for {name}: {e}")
+
+            # 4. Amenities Provider
+            try:
+                from backend.providers.chandigarh.amenities_provider import AmenitiesProvider
+                amenities_prov = AmenitiesProvider()
+                amenities_data = amenities_prov.get_amenities(name)
+                neighborhood_info["amenities_details"] = amenities_data
+            except Exception as e:
+                logger.warning(f"Failed to enrich amenities for {name}: {e}")
+
+            # 5. Education, Healthcare, Transport Providers for Insights
+            try:
+                from backend.providers.chandigarh.education_provider import EducationProvider
+                from backend.providers.chandigarh.healthcare_provider import HealthcareProvider
+                from backend.providers.chandigarh.transport_provider import TransportProvider
+                
+                edu_prov = EducationProvider()
+                hc_prov = HealthcareProvider()
+                trans_prov = TransportProvider()
+                
+                edu_details = edu_prov.get_education_details(name)
+                hc_details = hc_prov.get_healthcare_details(name)
+                trans_details = trans_prov.get_transport_details(name)
+                
+                # Expand the dashboard with useful contextual insights
+                # Determine sector number if present for green cover estimation
+                sec_nums = re.findall(r'\d+', name)
+                sec_num = int(sec_nums[0]) if sec_nums else 99
+                
+                neighborhood_info["insights"] = {
+                    "walkability": 8.5 if name == "Sector 17" or name == "Sector 22" else 7.8,
+                    "green_cover": "35%" if "Sector" in name and sec_num <= 30 else "25%",
+                    "road_connectivity": trans_details.get("road_condition", "Excellent"),
+                    "public_transport_accessibility": trans_details.get("connectivity_score", 75),
+                    "healthcare_accessibility": hc_details.get("accessibility_level", "High"),
+                    "education_accessibility": edu_details.get("accessibility_level", "High"),
+                    "shopping_accessibility": "High" if "Sector" in name else "Medium",
+                    "entertainment_accessibility": "High" if name in ["Sector 17", "Industrial Area Phase I", "Manimajra"] else "Medium",
+                    "sports_facilities": "Available" if name in ["Sector 16", "Sector 10", "Sector 3", "Sector 42"] else "Limited",
+                    "food_dining_availability": "Abundant" if name in ["Sector 17", "Sector 22", "Sector 35", "Sector 10"] else "Moderate",
+                    "lifestyle_score": 85 if "Sector" in name else 75
+                }
+                
+                neighborhood_info["education_details"] = edu_details
+                neighborhood_info["healthcare_details"] = hc_details
+                neighborhood_info["transport_details"] = trans_details
+                
+            except Exception as e:
+                logger.warning(f"Failed to enrich insights for {name}: {e}")
+
+        # Ensure map_details is always set for any neighborhood
+        if neighborhood_info and not neighborhood_info.get("map_details") and "latitude" in neighborhood_info and "longitude" in neighborhood_info:
+            try:
+                import os
+                google_key = os.environ.get("GOOGLE_API_KEY")
+                lat = neighborhood_info["latitude"]
+                lng = neighborhood_info["longitude"]
+                name_q = neighborhood_info.get("name", "Neighborhood")
+                if google_key and not google_key.startswith("your_"):
+                    embed_url = f"https://www.google.com/maps/embed/v1/place?key={google_key}&q={lat},{lng}"
+                else:
+                    embed_url = f"https://www.openstreetmap.org/export/embed.html?bbox={lng-0.01},{lat-0.01},{lng+0.01},{lat+0.01}&layer=mapnik&marker={lat},{lng}"
+                neighborhood_info["map_details"] = {
+                    "embed_url": embed_url,
+                    "center": {"lat": lat, "lng": lng},
+                    "zoom": 14,
+                    "provider": "google" if (google_key and not google_key.startswith("your_")) else "openstreetmap"
+                }
+            except Exception as e:
+                logger.warning(f"Failed to generate default map_details: {e}")
+
         # Calculate scores (use live Overpass scoring for provider IDs, deterministic for JSON/mock)
         if not overall_score:
             if isinstance(neighborhood_id, str) and "_" in neighborhood_id and "latitude" in neighborhood_info and "longitude" in neighborhood_info:
@@ -354,6 +469,15 @@ def get_neighborhood(neighborhood_id: str, live: bool = Query(True)):
             response["population"] = neighborhood_info["population"]
         if "area_sqmi" in neighborhood_info:
             response["area_sqmi"] = neighborhood_info["area_sqmi"]
+
+        # Copy Chandigarh enriched fields
+        for field in [
+            "population_status", "area_sqkm", "density", "households", 
+            "ward", "admin_region", "news", "map_details", "amenities_details", 
+            "insights", "education_details", "healthcare_details", "transport_details"
+        ]:
+            if field in neighborhood_info:
+                response[field] = neighborhood_info[field]
 
         logger.info(
             f"Returning neighborhood data: "

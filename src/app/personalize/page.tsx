@@ -48,7 +48,7 @@ function PersonalizeContent() {
 
     try {
       const response = await apiClient.post('/personalize', {
-        neighborhood_id: parseInt(neighborhoodId!),
+        neighborhood_id: isNaN(Number(neighborhoodId)) ? neighborhoodId! : parseInt(neighborhoodId!),
         priorities,
       })
 
@@ -80,7 +80,7 @@ function PersonalizeContent() {
 
     try {
       const response = await apiClient.post('/summary', {
-        neighborhood_id: parseInt(neighborhoodId!),
+        neighborhood_id: isNaN(Number(neighborhoodId)) ? neighborhoodId! : parseInt(neighborhoodId!),
         priorities,
         personalizedScore: result.personalizedScore,
         factorBreakdown: result.factorBreakdown,
@@ -217,11 +217,13 @@ function PersonalizeContent() {
                 </Button>
                 <Button
                   onClick={() => {
+                    const encodedPriorities = encodeURIComponent(selectedPriorities.join(','));
+                    const encodedBreakdown = encodeURIComponent(JSON.stringify(result.factorBreakdown));
                     const params = new URLSearchParams({
                       neighborhoodId: neighborhoodId!,
-                      priorities: selectedPriorities.join(','),
+                      priorities: encodedPriorities,
                       personalizedScore: result.personalizedScore.toString(),
-                      factorBreakdown: JSON.stringify(result.factorBreakdown),
+                      factorBreakdown: encodedBreakdown,
                     });
                     router.push(`/summary?${params.toString()}`);
                   }}

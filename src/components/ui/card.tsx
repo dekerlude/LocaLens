@@ -11,11 +11,11 @@ const Card = React.forwardRef<
 
   const variants = {
     default:
-      "border-border bg-primary shadow-sm hover:shadow-md dark:border-border dark:bg-primary",
+      "border border-[#01472e]/10 bg-[#fefae0] shadow-sm hover:shadow-md",
     glass:
-      "border-glass-border bg-glass/80 backdrop-blur-glass shadow-sm hover:shadow-md dark:border-glass-border dark:bg-glass/60",
+      "border-glass-border bg-glass/80 backdrop-blur-glass shadow-sm hover:shadow-md",
     elevated:
-      "border-border bg-primary shadow-md hover:shadow-lg dark:border-border dark:bg-primary",
+      "border border-[#01472e]/15 bg-[#fefae0] shadow-md hover:shadow-lg",
   }
 
   return (

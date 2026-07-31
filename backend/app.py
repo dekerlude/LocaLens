@@ -1,3 +1,17 @@
+import sys
+import os
+import types
+
+# Ensure the 'backend' package is resolvable even when run as a flat directory on Vercel
+try:
+    import backend
+except ImportError:
+    backend_module = types.ModuleType('backend')
+    backend_module.__path__ = [os.path.dirname(os.path.abspath(__file__))]
+    sys.modules['backend'] = backend_module
+
+# Add the parent directory to sys.path just in case
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import logging
 from dotenv import load_dotenv
 from fastapi import FastAPI
@@ -81,6 +95,22 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+class StripPrefixMiddleware:
+    def __init__(self, app, prefix: str):
+        self.app = app
+        self.prefix = prefix
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            path = scope.get("path", "")
+            if path.startswith(self.prefix):
+                scope["path"] = path[len(self.prefix):]
+                if "raw_path" in scope:
+                    scope["raw_path"] = scope["raw_path"][len(self.prefix.encode()):]
+        await self.app(scope, receive, send)
+
+app.add_middleware(StripPrefixMiddleware, prefix="/api/backend")
 
 # Register routes
 logger.info("Registering routers...")

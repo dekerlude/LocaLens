@@ -4,16 +4,17 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { apiClient } from "@/lib/api";
 import { NeighborhoodResponse } from "@/types/api";
-import { Loader2, ChevronLeft, MapPin, ArrowRight } from "lucide-react";
+import { Loader2, ChevronLeft, MapPin, ArrowRight, Compass, Newspaper, Map, GraduationCap, HeartPulse, Bus, ShieldAlert, Sparkles, Car } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
+import { SingleNeighborhoodMap } from "@/components/maps/SingleNeighborhoodMap";
 import { containerVariants, itemVariants, fadeInUp } from "@/hooks/usePageAnimation";
 
 export default function NeighborhoodPage() {
   const router = useRouter();
   const params = useParams();
-  const neighborhoodId = typeof params.id === "string" ? parseInt(params.id) : null;
+  const neighborhoodId = typeof params.id === "string" ? params.id : null;
 
   const [neighborhood, setNeighborhood] = useState<NeighborhoodResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -145,11 +146,22 @@ export default function NeighborhoodPage() {
               Total Population
             </span>
             <span className="text-6xl font-display text-[#01472e]">
-              {(neighborhood.population / 1000000).toFixed(1)}
-              <span className="text-2xl text-[#01472e]/50 ml-1">M</span>
+              {neighborhood.population ? (
+                neighborhood.population >= 100000 ? (
+                  `${(neighborhood.population / 1000000).toFixed(1)}M`
+                ) : (
+                  neighborhood.population.toLocaleString()
+                )
+              ) : (
+                "N/A"
+              )}
             </span>
             <p className="text-xs text-[#01472e]/60 font-sans mt-3 leading-relaxed font-medium">
-              Estimated census tract count for the current municipal block.
+              {neighborhood.population_status ? (
+                `Data Quality: ${neighborhood.population_status.toUpperCase()}`
+              ) : (
+                "Estimated census tract count for the current municipal block."
+              )}
             </p>
           </div>
 
@@ -158,11 +170,17 @@ export default function NeighborhoodPage() {
               Boundary Area
             </span>
             <span className="text-6xl font-display text-[#01472e]">
-              {neighborhood.area_sqmi.toFixed(1)}
-              <span className="text-2xl text-[#01472e]/50 ml-1">sqm</span>
+              {neighborhood.area_sqkm ? (
+                `${neighborhood.area_sqkm.toFixed(1)}`
+              ) : (
+                neighborhood.area_sqmi ? neighborhood.area_sqmi.toFixed(1) : "N/A"
+              )}
+              <span className="text-2xl text-[#01472e]/50 ml-1">
+                {neighborhood.area_sqkm ? "sqkm" : "sqmi"}
+              </span>
             </span>
             <p className="text-xs text-[#01472e]/60 font-sans mt-3 leading-relaxed font-medium">
-              Calculated square mileage within formal zone lines.
+              Calculated area within formal zone lines.
             </p>
           </div>
 
@@ -221,6 +239,229 @@ export default function NeighborhoodPage() {
             })}
           </div>
         </section>
+
+        {/* Interactive Map & Administrative Details Grid */}
+        <section className="mb-24 grid grid-cols-1 lg:grid-cols-12 gap-10">
+          {/* Map Card */}
+          <div className="lg:col-span-8">
+            <h2 className="text-xl font-display uppercase tracking-wider text-[#01472e] mb-6 flex items-center gap-2">
+              <Map className="w-5 h-5" /> Interactive Map
+            </h2>
+            <SingleNeighborhoodMap neighborhood={neighborhood} heightClassName="h-[450px]" />
+          </div>
+
+          {/* Administrative Profile Card */}
+          <div className="lg:col-span-4 flex flex-col">
+            <h2 className="text-xl font-display uppercase tracking-wider text-[#01472e] mb-6 flex items-center gap-2">
+              <Compass className="w-5 h-5" /> Locality Profile
+            </h2>
+            <Card className="p-8 border-[#01472e]/10 bg-[#fefae0] rounded-[2.5rem] shadow-sm flex-1 flex flex-col justify-between">
+              <div className="space-y-6">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#01472e]/50 block mb-1">Administrative Region</span>
+                  <span className="text-xl font-bold text-[#01472e] font-sans">{neighborhood.admin_region || `${neighborhood.city}, ${neighborhood.state}`}</span>
+                </div>
+                {neighborhood.ward && (
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#01472e]/50 block mb-1">Municipal Ward</span>
+                    <span className="text-xl font-bold text-[#01472e] font-sans">Ward No. {neighborhood.ward}</span>
+                  </div>
+                )}
+                {neighborhood.households && (
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#01472e]/50 block mb-1">Approximate Households</span>
+                    <span className="text-xl font-bold text-[#01472e] font-sans">{neighborhood.households.toLocaleString()}</span>
+                  </div>
+                )}
+                {neighborhood.density && (
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#01472e]/50 block mb-1">Population Density</span>
+                    <span className="text-xl font-bold text-[#01472e] font-sans">{neighborhood.density.toLocaleString()} / sq km</span>
+                  </div>
+                )}
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#01472e]/50 block mb-1">Coordinates</span>
+                  <span className="text-xs font-mono text-[#01472e] block font-bold">
+                    {neighborhood.latitude.toFixed(4)}° N, {neighborhood.longitude.toFixed(4)}° E
+                  </span>
+                </div>
+              </div>
+            </Card>
+          </div>
+        </section>
+
+        {/* Neighborhood Insights */}
+        {neighborhood.insights && (
+          <section className="mb-24">
+            <div className="border-t border-[#01472e]/10 pt-12 mb-12">
+              <h2 className="text-2xl sm:text-3xl font-display uppercase tracking-wider text-[#01472e] flex items-center gap-2">
+                <Sparkles className="w-6 h-6" /> Neighborhood Insights
+              </h2>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              <Card className="p-6 border-[#01472e]/10 bg-[#fefae0] rounded-[2rem] shadow-sm flex flex-col justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#01472e]/50">Walkability</span>
+                <span className="text-2xl font-display text-[#01472e] mt-4">{neighborhood.insights.walkability}/10</span>
+              </Card>
+              <Card className="p-6 border-[#01472e]/10 bg-[#fefae0] rounded-[2rem] shadow-sm flex flex-col justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#01472e]/50">Green Cover</span>
+                <span className="text-2xl font-display text-[#01472e] mt-4">{neighborhood.insights.green_cover}</span>
+              </Card>
+              <Card className="p-6 border-[#01472e]/10 bg-[#fefae0] rounded-[2rem] shadow-sm flex flex-col justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#01472e]/50">Road Connectivity</span>
+                <span className="text-2xl font-display text-[#01472e] mt-4">{neighborhood.insights.road_connectivity}</span>
+              </Card>
+              <Card className="p-6 border-[#01472e]/10 bg-[#fefae0] rounded-[2rem] shadow-sm flex flex-col justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#01472e]/50">Public Transit</span>
+                <span className="text-2xl font-display text-[#01472e] mt-4">{neighborhood.insights.public_transport_accessibility}/100</span>
+              </Card>
+              <Card className="p-6 border-[#01472e]/10 bg-[#fefae0] rounded-[2rem] shadow-sm flex flex-col justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#01472e]/50">Healthcare Access</span>
+                <span className="text-2xl font-display text-[#01472e] mt-4">{neighborhood.insights.healthcare_accessibility}</span>
+              </Card>
+              <Card className="p-6 border-[#01472e]/10 bg-[#fefae0] rounded-[2rem] shadow-sm flex flex-col justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#01472e]/50">Education Access</span>
+                <span className="text-2xl font-display text-[#01472e] mt-4">{neighborhood.insights.education_accessibility}</span>
+              </Card>
+              <Card className="p-6 border-[#01472e]/10 bg-[#fefae0] rounded-[2rem] shadow-sm flex flex-col justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#01472e]/50">Shopping Access</span>
+                <span className="text-2xl font-display text-[#01472e] mt-4">{neighborhood.insights.shopping_accessibility}</span>
+              </Card>
+              <Card className="p-6 border-[#01472e]/10 bg-[#fefae0] rounded-[2rem] shadow-sm flex flex-col justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#01472e]/50">Lifestyle & Dining</span>
+                <span className="text-2xl font-display text-[#01472e] mt-4">{neighborhood.insights.lifestyle_score}/100</span>
+              </Card>
+            </div>
+          </section>
+        )}
+
+        {/* Amenities & Landmarks */}
+        {neighborhood.amenities_details && (
+          <section className="mb-24">
+            <div className="border-t border-[#01472e]/10 pt-12 mb-12">
+              <h2 className="text-2xl sm:text-3xl font-display uppercase tracking-wider text-[#01472e]">
+                Local Amenities & Landmarks
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {/* Parking */}
+              <Card className="p-8 border-[#01472e]/10 bg-[#fefae0] rounded-[2.5rem] shadow-sm">
+                <h3 className="text-sm font-bold uppercase tracking-[0.15em] text-[#01472e] mb-4 flex items-center gap-2">
+                  <Car className="w-4 h-4" /> Parking
+                </h3>
+                <p className="text-sm text-[#01472e]/80 font-sans">{neighborhood.amenities_details.parking}</p>
+              </Card>
+
+              {/* Hospitals */}
+              {neighborhood.amenities_details.hospitals && neighborhood.amenities_details.hospitals.length > 0 && (
+                <Card className="p-8 border-[#01472e]/10 bg-[#fefae0] rounded-[2.5rem] shadow-sm">
+                  <h3 className="text-sm font-bold uppercase tracking-[0.15em] text-[#01472e] mb-4 flex items-center gap-2">
+                    <HeartPulse className="w-4 h-4" /> Hospitals
+                  </h3>
+                  <ul className="list-disc pl-5 space-y-1 text-sm text-[#01472e]/80 font-sans">
+                    {neighborhood.amenities_details.hospitals.map((h, i) => <li key={i}>{h}</li>)}
+                  </ul>
+                </Card>
+              )}
+
+              {/* Schools */}
+              {neighborhood.amenities_details.schools && neighborhood.amenities_details.schools.length > 0 && (
+                <Card className="p-8 border-[#01472e]/10 bg-[#fefae0] rounded-[2.5rem] shadow-sm">
+                  <h3 className="text-sm font-bold uppercase tracking-[0.15em] text-[#01472e] mb-4 flex items-center gap-2">
+                    <GraduationCap className="w-4 h-4" /> Schools
+                  </h3>
+                  <ul className="list-disc pl-5 space-y-1 text-sm text-[#01472e]/80 font-sans">
+                    {neighborhood.amenities_details.schools.map((s, i) => <li key={i}>{s}</li>)}
+                  </ul>
+                </Card>
+              )}
+
+              {/* Parks */}
+              {neighborhood.amenities_details.parks && neighborhood.amenities_details.parks.length > 0 && (
+                <Card className="p-8 border-[#01472e]/10 bg-[#fefae0] rounded-[2.5rem] shadow-sm">
+                  <h3 className="text-sm font-bold uppercase tracking-[0.15em] text-[#01472e] mb-4 flex items-center gap-2">
+                    <Sparkles className="w-4 h-4" /> Parks & Nature
+                  </h3>
+                  <ul className="list-disc pl-5 space-y-1 text-sm text-[#01472e]/80 font-sans">
+                    {neighborhood.amenities_details.parks.map((p, i) => <li key={i}>{p}</li>)}
+                  </ul>
+                </Card>
+              )}
+
+              {/* Public Transport */}
+              {neighborhood.amenities_details.transport && neighborhood.amenities_details.transport.length > 0 && (
+                <Card className="p-8 border-[#01472e]/10 bg-[#fefae0] rounded-[2.5rem] shadow-sm">
+                  <h3 className="text-sm font-bold uppercase tracking-[0.15em] text-[#01472e] mb-4 flex items-center gap-2">
+                    <Bus className="w-4 h-4" /> Transport
+                  </h3>
+                  <ul className="list-disc pl-5 space-y-1 text-sm text-[#01472e]/80 font-sans">
+                    {neighborhood.amenities_details.transport.map((t, i) => <li key={i}>{t}</li>)}
+                  </ul>
+                </Card>
+              )}
+
+              {/* Police & Fire Stations */}
+              {((neighborhood.amenities_details.police_stations && neighborhood.amenities_details.police_stations.length > 0) || 
+                (neighborhood.amenities_details.fire_stations && neighborhood.amenities_details.fire_stations.length > 0)) && (
+                <Card className="p-8 border-[#01472e]/10 bg-[#fefae0] rounded-[2.5rem] shadow-sm">
+                  <h3 className="text-sm font-bold uppercase tracking-[0.15em] text-[#01472e] mb-4 flex items-center gap-2">
+                    <ShieldAlert className="w-4 h-4" /> Security & Services
+                  </h3>
+                  <div className="space-y-3 text-sm text-[#01472e]/80 font-sans">
+                    {neighborhood.amenities_details.police_stations && neighborhood.amenities_details.police_stations.length > 0 && (
+                      <div>
+                        <span className="font-bold block text-xs uppercase tracking-wider text-[#01472e]/60 mb-0.5">Police Station:</span>
+                        {neighborhood.amenities_details.police_stations[0]}
+                      </div>
+                    )}
+                    {neighborhood.amenities_details.fire_stations && neighborhood.amenities_details.fire_stations.length > 0 && (
+                      <div>
+                        <span className="font-bold block text-xs uppercase tracking-wider text-[#01472e]/60 mb-0.5">Fire Station:</span>
+                        {neighborhood.amenities_details.fire_stations[0]}
+                      </div>
+                    )}
+                  </div>
+                </Card>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* Latest Local News */}
+        {neighborhood.news && neighborhood.news.length > 0 && (
+          <section className="mb-24">
+            <div className="border-t border-[#01472e]/10 pt-12 mb-12">
+              <h2 className="text-2xl sm:text-3xl font-display uppercase tracking-wider text-[#01472e] flex items-center gap-2">
+                <Newspaper className="w-6 h-6" /> Latest Local News
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {neighborhood.news.map((art, idx) => (
+                <Card key={idx} className="p-8 flex flex-col justify-between border-[#01472e]/10 bg-[#fefae0] rounded-[2.5rem] shadow-sm hover:shadow-md transition-all duration-300">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#01472e]/60 block mb-2">
+                      {art.source} • {new Date(art.published_time).toLocaleDateString()}
+                    </span>
+                    <h3 className="text-base font-bold text-[#01472e] mb-3 hover:underline">
+                      <a href={art.link} target="_blank" rel="noopener noreferrer">{art.headline}</a>
+                    </h3>
+                    <p className="text-xs text-[#01472e]/70 leading-relaxed font-sans">
+                      {art.summary || "Read the latest civic, developmental, and neighborhood news updates for Chandigarh."}
+                    </p>
+                  </div>
+                  <a
+                    href={art.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#01472e] mt-6 hover:opacity-80 transition-opacity"
+                  >
+                    Read original article <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* CTA Personalization block */}
         <motion.div

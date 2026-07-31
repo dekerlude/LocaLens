@@ -4,31 +4,31 @@ import { motion } from "framer-motion"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-all duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 dark:focus-visible:ring-offset-primary-light",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-full font-sans font-bold uppercase tracking-wider transition-all duration-400 ease-premium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01472e] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:bg-[#01472e]/20 disabled:text-[#01472e]/50 disabled:border-transparent disabled:shadow-none",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-white hover:bg-primary-hover shadow-sm hover:shadow-md active:shadow-xs dark:bg-primary dark:hover:bg-primary-hover",
+          "bg-[#01472e] text-[#fefae0] hover:bg-[#01472e]/90 shadow-md hover:shadow-lg active:scale-[0.98]",
         secondary:
-          "bg-gray-100 text-text-primary hover:bg-gray-200 shadow-xs hover:shadow-sm dark:bg-gray-700 dark:text-text-primary dark:hover:bg-gray-600",
+          "bg-[#e9edc9] text-[#01472e] hover:bg-[#ccd5ae] border border-[#01472e]/20 shadow-xs hover:shadow-sm active:scale-[0.98]",
         outline:
-          "border border-border bg-white text-text-primary hover:bg-gray-50 hover:border-gray-400 dark:border-border dark:bg-transparent dark:text-text-primary dark:hover:bg-gray-800",
+          "border-2 border-[#01472e] bg-transparent text-[#01472e] hover:bg-[#01472e] hover:text-[#fefae0] shadow-xs active:scale-[0.98]",
         ghost:
-          "text-text-primary hover:bg-gray-50 dark:text-text-primary dark:hover:bg-gray-800",
+          "text-[#01472e] hover:bg-[#01472e]/10 active:scale-[0.98]",
         danger:
-          "bg-danger text-white hover:bg-danger-active shadow-sm hover:shadow-md dark:bg-danger dark:hover:bg-red-600",
+          "bg-[#7f1d1d] text-white hover:bg-[#7f1d1d]/90 shadow-sm hover:shadow-md active:scale-[0.98]",
         success:
-          "bg-success text-white hover:bg-success-active shadow-sm hover:shadow-md dark:bg-success dark:hover:bg-green-600",
+          "bg-[#01472e] text-[#fefae0] hover:bg-[#01472e]/90 shadow-sm hover:shadow-md active:scale-[0.98]",
         "gradient-primary":
-          "bg-gradient-primary text-white shadow-md hover:shadow-lg dark:shadow-lg",
+          "bg-gradient-to-r from-[#01472e] to-[#015c3c] text-[#fefae0] shadow-md hover:shadow-lg active:scale-[0.98]",
       },
       size: {
-        xs: "h-8 px-3 text-xs",
-        sm: "h-9 px-3.5 text-xs font-medium",
-        md: "h-10 px-4 text-sm font-medium",
-        lg: "h-11 px-5 text-base font-medium",
-        xl: "h-12 px-6 text-base font-medium",
+        xs: "h-8 px-3 text-[10px]",
+        sm: "h-9 px-4 text-xs",
+        md: "h-11 px-6 text-xs",
+        lg: "h-12 px-8 text-xs sm:text-sm",
+        xl: "h-14 px-10 text-sm",
         icon: "h-10 w-10 p-0",
       },
     },

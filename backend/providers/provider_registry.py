@@ -5,6 +5,7 @@ from typing import List, Optional, Dict, Tuple
 from .base import DataProvider, Location, LocationDetails
 from .google_geocoding import GoogleGeocoder
 from .openstreetmap import OpenStreetMapProvider
+from .chandigarh_provider import ChandigarhProvider
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +29,14 @@ class ProviderRegistry:
     def _initialize_providers(self):
         """Initialize providers in priority order."""
         logger.info("Initializing providers...")
+
+        # Add Chandigarh Provider first (priority 5, local database and fuzzy matching)
+        try:
+            chd = ChandigarhProvider()
+            self.providers.append(chd)
+            logger.info(f"✓ Chandigarh Provider initialized (priority {chd.priority})")
+        except Exception as e:
+            logger.warning(f"Chandigarh Provider initialization failed: {e}")
 
         # Try Google first (most accurate, requires API key)
         try:
@@ -89,6 +98,10 @@ class ProviderRegistry:
         providers_succeeded = 0
 
         for provider in self.providers:
+            # Only use the local Chandigarh provider to restrict searches to the local database
+            if provider.name != "chandigarh":
+                continue
+
             providers_tried += 1
 
             if not provider.is_available():
@@ -163,7 +176,8 @@ class ProviderRegistry:
             # Map prefix to provider names
             prefix_map = {
                 "osm": "openstreetmap",
-                "goog": "google_geocoding"
+                "goog": "google_geocoding",
+                "chd": "chandigarh"
             }
             target_provider = prefix_map.get(provider_prefix, provider_prefix)
 

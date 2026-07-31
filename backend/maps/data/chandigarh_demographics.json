@@ -1,0 +1,62 @@
+[
+  {
+    "id": "chd_sec_17",
+    "name": "Sector 17",
+    "city": "Chandigarh",
+    "population": 1500,
+    "area_sqkm": 1.2,
+    "households": 400,
+    "density": 1250,
+    "data_quality": "Estimated"
+  },
+  {
+    "id": "chd_sec_22",
+    "name": "Sector 22",
+    "city": "Chandigarh",
+    "population": 12500,
+    "area_sqkm": 1.5,
+    "households": 3200,
+    "density": 8333,
+    "data_quality": "Estimated"
+  },
+  {
+    "id": "chd_sec_35",
+    "name": "Sector 35",
+    "city": "Chandigarh",
+    "population": 9000,
+    "area_sqkm": 1.4,
+    "households": 2400,
+    "density": 6428,
+    "data_quality": "Estimated"
+  },
+  {
+    "id": "chd_manimajra",
+    "name": "Manimajra",
+    "city": "Chandigarh",
+    "population": 85000,
+    "area_sqkm": 5.0,
+    "households": 22000,
+    "density": 17000,
+    "data_quality": "Estimated"
+  },
+  {
+    "id": "chd_it_park",
+    "name": "IT Park",
+    "city": "Chandigarh",
+    "population": 500,
+    "area_sqkm": 2.0,
+    "households": 150,
+    "density": 250,
+    "data_quality": "Estimated"
+  },
+  {
+    "id": "chd_dhanas",
+    "name": "Dhanas",
+    "city": "Chandigarh",
+    "population": 45000,
+    "area_sqkm": 3.0,
+    "households": 11000,
+    "density": 15000,
+    "data_quality": "Estimated"
+  }
+]

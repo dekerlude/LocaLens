@@ -100,8 +100,8 @@ export default function PrioritySelector({
                   className={clsx(
                     "px-5 py-3 rounded-full text-xs font-sans font-bold uppercase tracking-wider transition-all duration-400 ease-premium border",
                     isSelected 
-                      ? "bg-forest text-cream border-forest shadow-md hover:-translate-y-[2px]" 
-                      : "bg-[#ccd5ae]/20 text-[#01472e]/70 border-[#01472e]/10 hover:border-[#01472e]/30 hover:bg-[#ccd5ae]/40"
+                      ? "bg-[#01472e] text-[#fefae0] border-[#01472e] shadow-md hover:-translate-y-[2px]" 
+                      : "bg-[#e9edc9] text-[#01472e] border-[#01472e]/20 hover:border-[#01472e]/50 hover:bg-[#ccd5ae] shadow-xs"
                   )}
                 >
                   {factor}

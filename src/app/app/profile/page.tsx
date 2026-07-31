@@ -43,12 +43,12 @@ export default function ProfilePage() {
             className="flex items-center gap-4"
           >
             <motion.div
-              className="w-14 h-14 rounded-full bg-gradient-to-br from-primary to-primary-hover flex items-center justify-center shadow-lg"
+              className="w-14 h-14 rounded-full bg-[#01472e] flex items-center justify-center shadow-lg text-[#fefae0]"
               whileHover={{ scale: 1.05 }}
               animate={{ y: [0, -2, 0] }}
               transition={{ duration: 3, repeat: Infinity }}
             >
-              <User className="w-7 h-7 text-white" />
+              <User className="w-7 h-7 text-[#fefae0]" />
             </motion.div>
             <div>
               <h1 className="text-3xl sm:text-4xl font-bold text-text-primary">

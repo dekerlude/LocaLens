@@ -10,8 +10,50 @@ export interface MetricScore {
   description: string
 }
 
+export interface NewsArticle {
+  headline: string
+  source: string
+  published_time: string
+  summary: string
+  link: string
+}
+
+export interface MapDetails {
+  latitude: number
+  longitude: number
+  embed_url: string
+  provider: string
+  zoom: number
+  google_maps_url: string
+}
+
+export interface AmenitiesDetails {
+  hospitals: string[]
+  schools: string[]
+  parks: string[]
+  markets: string[]
+  transport: string[]
+  police_stations: string[]
+  fire_stations: string[]
+  parking: string
+}
+
+export interface NeighborhoodInsights {
+  walkability: number
+  green_cover: string
+  road_connectivity: string
+  public_transport_accessibility: number
+  healthcare_accessibility: string
+  education_accessibility: string
+  shopping_accessibility: string
+  entertainment_accessibility: string
+  sports_facilities: string
+  food_dining_availability: string
+  lifestyle_score: number
+}
+
 export interface NeighborhoodBasic {
-  id: number
+  id: number | string
   name: string
   city: string
   state: string
@@ -26,7 +68,7 @@ export interface SearchResponse {
 }
 
 export interface NeighborhoodResponse {
-  id: number
+  id: number | string
   name: string
   city: string
   state: string
@@ -36,11 +78,23 @@ export interface NeighborhoodResponse {
   area_sqmi: number
   overall_score: number
   metrics: MetricScore[]
+  
+  // Chandigarh enriched fields
+  population_status?: string
+  area_sqkm?: number
+  density?: number
+  households?: number
+  ward?: string
+  admin_region?: string
+  news?: NewsArticle[]
+  map_details?: MapDetails
+  amenities_details?: AmenitiesDetails
+  insights?: NeighborhoodInsights
 }
 
 // Personalization API Types
 export interface PersonalizationRequest {
-  neighborhood_id: number
+  neighborhood_id: number | string
   priorities: string[]
 }
 

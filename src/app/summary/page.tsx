@@ -3,6 +3,7 @@
 import React, { Suspense, useEffect, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import apiClient from '@/lib/api'
+import { NeighborhoodResponse } from '@/types/api'
 import { Button } from '@/components/ui/button'
 import AISummaryCard from '@/components/personalize/AISummaryCard'
 import ScoreBreakdown from '@/components/personalize/ScoreBreakdown'
@@ -10,7 +11,8 @@ import StrengthCard from '@/components/personalize/StrengthCard'
 import TradeoffCard from '@/components/personalize/TradeoffCard'
 import ErrorState from '@/components/personalize/ErrorState'
 import LoadingState from '@/components/personalize/LoadingState'
-import { ChevronLeft } from 'lucide-react'
+import { SingleNeighborhoodMap } from '@/components/maps/SingleNeighborhoodMap'
+import { ChevronLeft, Map } from 'lucide-react'
 
 interface SummaryData {
   summary: string
@@ -21,15 +23,41 @@ function SummaryContent() {
   const searchParams = useSearchParams()
 
   const [summary, setSummary] = useState<string>('')
+  const [neighborhood, setNeighborhood] = useState<NeighborhoodResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string>('')
 
   const neighborhoodId = searchParams.get('neighborhoodId')
-  const priorities = React.useMemo(() => searchParams.get('priorities')?.split(',') || [], [searchParams])
-  const personalizedScore = parseFloat(searchParams.get('personalizedScore') || '0')
-  const factorBreakdown = React.useMemo(() => searchParams.get('factorBreakdown')
-    ? JSON.parse(searchParams.get('factorBreakdown')!)
-    : {}, [searchParams])
+  const rawPriorities = searchParams.get('priorities')
+  const rawScore = searchParams.get('personalizedScore')
+  const rawBreakdown = searchParams.get('factorBreakdown')
+
+  const priorities = React.useMemo(() => {
+    if (!rawPriorities) return []
+    try {
+      const decoded = decodeURIComponent(rawPriorities)
+      return decoded.split(',').map((p) => p.trim()).filter(Boolean)
+    } catch {
+      return rawPriorities.split(',').map((p) => p.trim()).filter(Boolean)
+    }
+  }, [rawPriorities])
+
+  const personalizedScore = React.useMemo(() => {
+    return parseFloat(rawScore || '0')
+  }, [rawScore])
+
+  const factorBreakdown = React.useMemo(() => {
+    if (!rawBreakdown) return {}
+    try {
+      return JSON.parse(decodeURIComponent(rawBreakdown))
+    } catch {
+      try {
+        return JSON.parse(rawBreakdown)
+      } catch {
+        return {}
+      }
+    }
+  }, [rawBreakdown])
 
   const strongestFactors = Object.entries(factorBreakdown)
     .sort(([, a], [, b]) => (b as number) - (a as number))
@@ -41,6 +69,9 @@ function SummaryContent() {
     .slice(0, 3)
     .map(([key]) => key)
 
+  const prioritiesKey = priorities.join(',')
+  const breakdownKey = JSON.stringify(factorBreakdown)
+
   useEffect(() => {
     if (!neighborhoodId || !priorities.length) {
       setError('Missing data. Please complete the personalization flow.')
@@ -48,21 +79,27 @@ function SummaryContent() {
       return
     }
 
-    const fetchSummary = async () => {
+    const fetchData = async () => {
       setIsLoading(true)
       setError('')
 
       try {
-        const response = await apiClient.post<SummaryData>('/summary', {
-          neighborhood_id: parseInt(neighborhoodId),
-          priorities,
-          personalizedScore,
-          factorBreakdown,
-        })
+        const [summaryRes, neighborhoodRes] = await Promise.all([
+          apiClient.post<SummaryData>('/summary', {
+            neighborhood_id: isNaN(Number(neighborhoodId)) ? neighborhoodId! : parseInt(neighborhoodId!),
+            priorities,
+            personalizedScore,
+            factorBreakdown,
+          }),
+          apiClient.get<NeighborhoodResponse>(`/api/maps/neighborhood/${neighborhoodId}`).catch(() => null)
+        ]);
 
-        setSummary(response.data.summary)
+        setSummary(summaryRes.data.summary)
+        if (neighborhoodRes?.data) {
+          setNeighborhood(neighborhoodRes.data)
+        }
       } catch (err: any) {
-        console.error('Failed to fetch summary:', err)
+        console.error('Failed to fetch summary data:', err)
         setError(
           err.response?.data?.detail ||
             'Failed to generate AI summary. Please try again.'
@@ -72,8 +109,8 @@ function SummaryContent() {
       }
     }
 
-    fetchSummary()
-  }, [neighborhoodId, priorities, personalizedScore, factorBreakdown])
+    fetchData()
+  }, [neighborhoodId, prioritiesKey, personalizedScore, breakdownKey])
 
   if (error && !summary) {
     return (
@@ -155,6 +192,19 @@ function SummaryContent() {
                 ))}
               </div>
             </div>
+
+            {/* Interactive Map (spans 12 cols) */}
+            {neighborhood && (
+              <div className="lg:col-span-12 bg-[#fefae0] border border-[#01472e]/10 rounded-[2.5rem] p-8 shadow-sm">
+                <div className="flex items-center gap-2 mb-6">
+                  <Map className="w-5 h-5 text-[#01472e]" />
+                  <h2 className="text-xs font-sans font-bold uppercase tracking-[0.2em] text-[#01472e]">
+                    Location Blueprint — {neighborhood.name} ({neighborhood.city})
+                  </h2>
+                </div>
+                <SingleNeighborhoodMap neighborhood={neighborhood} heightClassName="h-[400px]" />
+              </div>
+            )}
           </div>
 
           {/* CTA */}
@@ -167,10 +217,10 @@ function SummaryContent() {
               Search Another
             </Button>
             <Button
-              onClick={() => router.push('/app')}
+              onClick={() => router.push(neighborhoodId ? `/app/neighborhood/${neighborhoodId}` : '/app')}
               size="sm"
             >
-              Explore Map
+              View Full Profile
             </Button>
           </div>
         </div>
