@@ -11,8 +11,8 @@ import StrengthCard from '@/components/personalize/StrengthCard'
 import TradeoffCard from '@/components/personalize/TradeoffCard'
 import ErrorState from '@/components/personalize/ErrorState'
 import LoadingState from '@/components/personalize/LoadingState'
-import { SingleNeighborhoodMap } from '@/components/maps/SingleNeighborhoodMap'
-import { ChevronLeft, Map } from 'lucide-react'
+
+import { ChevronLeft } from 'lucide-react'
 
 interface SummaryData {
   summary: string
@@ -193,18 +193,6 @@ function SummaryContent() {
               </div>
             </div>
 
-            {/* Interactive Map (spans 12 cols) */}
-            {neighborhood && (
-              <div className="lg:col-span-12 bg-[#fefae0] border border-[#01472e]/10 rounded-[2.5rem] p-8 shadow-sm">
-                <div className="flex items-center gap-2 mb-6">
-                  <Map className="w-5 h-5 text-[#01472e]" />
-                  <h2 className="text-xs font-sans font-bold uppercase tracking-[0.2em] text-[#01472e]">
-                    Location Blueprint — {neighborhood.name} ({neighborhood.city})
-                  </h2>
-                </div>
-                <SingleNeighborhoodMap neighborhood={neighborhood} heightClassName="h-[400px]" />
-              </div>
-            )}
           </div>
 
           {/* CTA */}

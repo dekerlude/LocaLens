@@ -4,11 +4,11 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { apiClient } from "@/lib/api";
 import { NeighborhoodResponse } from "@/types/api";
-import { Loader2, ChevronLeft, MapPin, ArrowRight, Compass, Newspaper, Map, GraduationCap, HeartPulse, Bus, ShieldAlert, Sparkles, Car } from "lucide-react";
+import { Loader2, ChevronLeft, MapPin, ArrowRight, Compass, Newspaper, GraduationCap, HeartPulse, Bus, ShieldAlert, Sparkles, Car } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { SingleNeighborhoodMap } from "@/components/maps/SingleNeighborhoodMap";
+
 import { containerVariants, itemVariants, fadeInUp } from "@/hooks/usePageAnimation";
 
 export default function NeighborhoodPage() {
@@ -240,18 +240,10 @@ export default function NeighborhoodPage() {
           </div>
         </section>
 
-        {/* Interactive Map & Administrative Details Grid */}
-        <section className="mb-24 grid grid-cols-1 lg:grid-cols-12 gap-10">
-          {/* Map Card */}
-          <div className="lg:col-span-8">
-            <h2 className="text-xl font-display uppercase tracking-wider text-[#01472e] mb-6 flex items-center gap-2">
-              <Map className="w-5 h-5" /> Interactive Map
-            </h2>
-            <SingleNeighborhoodMap neighborhood={neighborhood} heightClassName="h-[450px]" />
-          </div>
-
+        {/* Administrative Details Grid */}
+        <section className="mb-24 grid grid-cols-1 gap-10">
           {/* Administrative Profile Card */}
-          <div className="lg:col-span-4 flex flex-col">
+          <div className="flex flex-col">
             <h2 className="text-xl font-display uppercase tracking-wider text-[#01472e] mb-6 flex items-center gap-2">
               <Compass className="w-5 h-5" /> Locality Profile
             </h2>
