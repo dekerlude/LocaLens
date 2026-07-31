@@ -5,6 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import { apiClient } from "@/lib/api";
 import { NeighborhoodResponse } from "@/types/api";
 import { Loader2, ChevronLeft, MapPin, ArrowRight, Compass, Newspaper, GraduationCap, HeartPulse, Bus, ShieldAlert, Sparkles, Car } from "lucide-react";
+import { SingleNeighborhoodMap } from "@/components/maps/SingleNeighborhoodMap";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
@@ -33,7 +34,7 @@ export default function NeighborhoodPage() {
 
       try {
         const response = await apiClient.get<NeighborhoodResponse>(
-          `/api/maps/neighborhood/${neighborhoodId}`
+          `/api/maps/neighborhood/${neighborhoodId}?live=true`
         );
         setNeighborhood(response.data);
       } catch (err: any) {
@@ -241,7 +242,7 @@ export default function NeighborhoodPage() {
         </section>
 
         {/* Administrative Details Grid */}
-        <section className="mb-24 grid grid-cols-1 gap-10">
+        <section className="mb-24 grid grid-cols-1 lg:grid-cols-2 gap-10">
           {/* Administrative Profile Card */}
           <div className="flex flex-col">
             <h2 className="text-xl font-display uppercase tracking-wider text-[#01472e] mb-6 flex items-center gap-2">
@@ -279,6 +280,16 @@ export default function NeighborhoodPage() {
                 </div>
               </div>
             </Card>
+          </div>
+
+          {/* Map Display */}
+          <div className="flex flex-col">
+            <h2 className="text-xl font-display uppercase tracking-wider text-[#01472e] mb-6 flex items-center gap-2">
+              <MapPin className="w-5 h-5" /> Map Location
+            </h2>
+            <div className="flex-1 rounded-[2.5rem] overflow-hidden">
+              <SingleNeighborhoodMap neighborhood={neighborhood} heightClassName="h-full min-h-[400px]" />
+            </div>
           </div>
         </section>
 
@@ -437,8 +448,8 @@ export default function NeighborhoodPage() {
                     <h3 className="text-base font-bold text-[#01472e] mb-3 hover:underline">
                       <a href={art.link} target="_blank" rel="noopener noreferrer">{art.headline}</a>
                     </h3>
-                    <p className="text-xs text-[#01472e]/70 leading-relaxed font-sans">
-                      {art.summary || "Read the latest civic, developmental, and neighborhood news updates for Chandigarh."}
+                    <p className="text-xs text-[#01472e]/70 leading-relaxed font-sans line-clamp-3">
+                      {art.summary ? art.summary.replace(/<[^>]*>?/gm, '') : "Read the latest civic, developmental, and neighborhood news updates for Chandigarh."}
                     </p>
                   </div>
                   <a

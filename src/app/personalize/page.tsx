@@ -77,6 +77,7 @@ function PersonalizeContent() {
     result: PersonalizationResult
   ) => {
     setIsGeneratingInsight(true)
+    setStep('summary')
 
     try {
       const response = await apiClient.post('/summary', {

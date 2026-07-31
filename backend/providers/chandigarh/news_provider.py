@@ -1,5 +1,7 @@
 import logging
 import feedparser
+import re
+import html
 from typing import List
 from pydantic import BaseModel
 from datetime import datetime
@@ -46,6 +48,10 @@ class NewsProvider:
                 
                 # Fetch summary or default to headline snippet
                 summary_text = entry.summary if hasattr(entry, "summary") else ""
+                
+                # Strip HTML tags and unescape entities
+                summary_text = html.unescape(re.sub(r'<[^>]+>', '', summary_text)).strip()
+                
                 if len(summary_text) > 150:
                     summary_text = summary_text[:147] + "..."
                 

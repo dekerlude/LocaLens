@@ -7,8 +7,7 @@ import { Card } from "@/components/ui/card";
 import { apiClient } from "@/lib/api";
 import { SearchResponse, NeighborhoodBasic } from "@/types/api";
 import { Search, MapPin, ChevronRight, Loader2, Compass } from "lucide-react";
-import { GoogleMapProvider } from "@/components/maps/GoogleMapProvider";
-import { GoogleMap } from "@/components/maps/GoogleMap";
+import { MapComponent } from "@/components/maps/MapComponent";
 import { MapError } from "@/components/maps/MapError";
 
 export default function AppHome() {
@@ -34,7 +33,7 @@ export default function AppHome() {
 
     try {
       const response = await apiClient.get<SearchResponse>("/api/maps/search", {
-        params: { q: searchQuery, city: "Chandigarh", live: false },
+        params: { q: searchQuery, city: "Chandigarh", live: true },
       });
       setSearchResults(response.data.results);
     } catch (err: any) {
@@ -54,7 +53,7 @@ export default function AppHome() {
   };
 
   return (
-    <GoogleMapProvider>
+    <>
       <div className="min-h-screen bg-bg-primary relative overflow-hidden pt-24 pb-20">
         {/* Decorative Cartographic Background */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 opacity-20">
@@ -195,18 +194,14 @@ export default function AppHome() {
               )}
             </div>
 
-            {/* Right Column: Google Map */}
-            <div className="lg:col-span-7 relative min-h-[400px] lg:min-h-[600px]">
-              {!process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY && searchResults.length > 0 ? (
-                 <MapError error="Missing Google Maps API Key in .env.local" />
-              ) : (
-                <GoogleMap locations={searchResults} />
-              )}
+            {/* Right Column: OpenStreetMap */}
+            <div className="lg:col-span-7 relative min-h-[400px] lg:min-h-[600px] z-0">
+              <MapComponent locations={searchResults} />
             </div>
 
           </div>
         </div>
       </div>
-    </GoogleMapProvider>
+    </>
   );
 }
